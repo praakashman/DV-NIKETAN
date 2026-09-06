@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About Us — DV Niketan School{% endblock %}
+{% block meta_description %}Learn about DV Niketan School, Birendranagar, Surkhet — our story, mission, vision and community.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="About Our School" page_subtitle="A learning community built on education, trust and discipline." %}
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="section-eyebrow">Who We Are</span>
+        <h2 class="section-title">About {{ school.name|default:'DV Niketan School' }}</h2>
+        <div class="title-rule mb-3"></div>
+        <p class="text-muted">
+          {{ school.about_summary|default:"Our school profile introduction is editable placeholder content. The school can publish its official introduction from the Django admin panel at any time." }}
+        </p>
+        <div class="row g-3 mt-1">
+          <div class="col-6">
+            <div class="dash-card p-3 d-flex align-items-center gap-3">
+              <span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-geo-alt"></i></span>
+              <span class="small"><strong>Location</strong><br>{{ school.address|default:'Birendranagar, Surkhet, Nepal' }}</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="dash-card p-3 d-flex align-items-center gap-3">
+              <span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-calendar3"></i></span>
+              <span class="small"><strong>Established</strong><br>{{ school.established_year|default:'To be published' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <img src="{% static 'images/campus.jpg' %}" alt="Campus view" class="rounded-4 shadow w-100" style="aspect-ratio:16/11;object-fit:cover;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-bullseye"></i></div>
+          <h3 class="h5 font-display">Our Mission</h3>
+          <p class="text-muted mb-3">{{ mission.body|default:'Mission statement is editable placeholder content.'|truncatewords:36 }}</p>
+          <a href="{% url 'school:mission' %}" class="read-more">Read mission <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-eye"></i></div>
+          <h3 class="h5 font-display">Our Vision</h3>
+          <p class="text-muted mb-3">{{ vision.body|default:'Vision statement is editable placeholder content.'|truncatewords:36 }}</p>
+          <a href="{% url 'school:vision' %}" class="read-more">Read vision <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+      {% for item in infrastructures %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="dash-card p-4 h-100">
+            <div class="feature-ico"><i class="bi bi-{{ item.icon|default:'star' }}"></i></div>
+            <h3 class="h6">{{ item.title }}</h3>
+            <p class="text-muted small mb-0">{{ item.description|truncatewords:22 }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if achievements %}
+    <div class="text-center mt-5">
+      <a href="{% url 'school:achievements' %}" class="btn btn-outline-navy">See our achievements <i class="bi bi-award ms-1"></i></a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

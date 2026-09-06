@@ -1,0 +1,42 @@
+# Render.com Blueprint — DV Niketan School website
+# Deploy with: Render Dashboard → New → Blueprint → select this repository
+databases:
+  - name: dvniketan-db
+    databaseName: dvniketan
+    user: dvniketan
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: dvniketan-website
+    runtime: python
+    plan: starter
+    branch: main
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 60
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dvniketan-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SECURE_SSL_REDIRECT
+        value: "True"
+      - key: ALLOWED_HOSTS
+        sync: false          # set to your domain(s), e.g. "dvniketan.edu.np,www.dvniketan.edu.np"
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false          # e.g. "https://dvniketan.edu.np,https://www.dvniketan.edu.np"
+      - key: CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_DOMAIN
+        sync: false
+      - key: MEDIA_STORAGE_URL
+        sync: false

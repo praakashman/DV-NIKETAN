@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Our Vision — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Our Vision" page_subtitle="The future we are building together." %}
+<section class="section section-alt">
+  <div class="container" style="max-width:860px">
+    {% for v in visions %}
+      <div class="dash-card p-4 p-lg-5 mb-4">
+        <div class="feature-ico"><i class="bi bi-eye"></i></div>
+        <h2 class="h4 font-display">{{ v.title }}</h2>
+        <p class="text-muted mb-0 fs-6">{{ v.body|linebreaks }}</p>
+      </div>
+    {% empty %}
+      <p class="text-muted text-center">Vision statement will be published soon.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

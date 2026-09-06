@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Our Mission — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Our Mission" page_subtitle="The purpose that guides everything we do." %}
+<section class="section section-alt">
+  <div class="container" style="max-width:860px">
+    {% for m in missions %}
+      <div class="dash-card p-4 p-lg-5 mb-4">
+        <div class="feature-ico"><i class="bi bi-bullseye"></i></div>
+        <h2 class="h4 font-display">{{ m.title }}</h2>
+        <p class="text-muted mb-0 fs-6">{{ m.body|linebreaks }}</p>
+      </div>
+    {% empty %}
+      <p class="text-muted text-center">Mission statement will be published soon.</p>
+    {% endfor %}
+    {% if values %}
+      <h2 class="h4 font-display mt-5 mb-3" style="color:var(--dv-navy)">Our Core Values</h2>
+      <div class="row g-3">
+        {% for v in values %}
+          <div class="col-md-6">
+            <div class="dash-card p-3 d-flex gap-3 align-items-start">
+              <span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-{{ v.icon|default:'check2-circle' }}"></i></span>
+              <div><strong>{{ v.title }}</strong><p class="small text-muted mb-0">{{ v.body }}</p></div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

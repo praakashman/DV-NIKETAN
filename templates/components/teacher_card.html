@@ -1,0 +1,16 @@
+{% load static %}
+{% comment %}Teacher card — pass: teacher (object){% endcomment %}
+<article class="card teacher-card text-center h-100">
+  <div class="teacher-photo-wrap mx-auto mt-4">
+    {% if teacher.photo %}
+      <img src="{{ teacher.photo.url }}" alt="Photo of {{ teacher.name }}" class="teacher-photo" loading="lazy">
+    {% else %}
+      <span class="avatar-initials" aria-hidden="true">{{ teacher.name|slice:":1" }}</span>
+    {% endif %}
+  </div>
+  <div class="card-body pt-3">
+    <h3 class="h6 mb-1"><a href="{% url 'school:teacher_detail' teacher.slug %}">{{ teacher.name }}</a></h3>
+    <p class="text-muted small mb-1">{{ teacher.designation|default:'Teacher' }}</p>
+    {% if teacher.department %}<p class="small mb-0"><span class="badge-soft">{{ teacher.department.name }}</span></p>{% endif %}
+  </div>
+</article>

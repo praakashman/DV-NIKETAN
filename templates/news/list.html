@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}News — DV Niketan School{% endblock %}
+{% block meta_description %}Latest news and stories from DV Niketan School, Surkhet.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="News & Stories" page_subtitle="Updates and stories from around our school." %}
+<section class="section section-alt">
+  <div class="container">
+    <form method="get" class="row g-2 mb-4" role="search">
+      <div class="col-md-8 col-lg-6">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search news…" aria-label="Search news">
+        </div>
+      </div>
+      <div class="col-auto"><button class="btn btn-navy px-4" type="submit">Search</button></div>
+    </form>
+
+    {% if featured and not query %}
+      <a href="{% url 'news:detail' featured.slug %}" class="dash-card d-flex flex-column flex-lg-row gap-4 p-3 mb-4 text-decoration-none">
+        {% if featured.featured_image %}<img src="{{ featured.featured_image.url }}" alt="Cover of {{ featured.title }}" class="rounded-3" style="width:320px;aspect-ratio:16/10;object-fit:cover;">{% endif %}
+        <div class="p-2">
+          <span class="badge-soft mb-2 d-inline-block">Featured Story</span>
+          <h2 class="h4 font-display" style="color:var(--dv-navy)">{{ featured.title }}</h2>
+          <p class="text-muted small mb-0">{{ featured.summary|default:featured.content|striptags|truncatewords:36 }}</p>
+        </div>
+      </a>
+    {% endif %}
+
+    <div class="row g-4">
+      {% for article in articles %}
+        <div class="col-md-6 col-lg-4">{% include "components/news_card.html" %}</div>
+      {% empty %}
+        <div class="col-12"><div class="dash-card p-5 text-center text-muted"><i class="bi bi-journal-x display-5 d-block mb-2"></i>{% if query %}No news match “{{ query }}”.{% else %}No news articles published yet.{% endif %}</div></div>
+      {% endfor %}
+    </div>
+    {% include "components/pagination.html" %}
+  </div>
+</section>
+{% endblock %}

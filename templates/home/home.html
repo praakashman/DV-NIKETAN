@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% load static %}
+{% load static humanize %}
+
+{% block title %}{{ school.name|default:'DV Niketan School' }} — Official School Website{% endblock %}
+{% block meta_description %}{{ site_settings.meta_description|truncatewords:32 }}{% endblock %}
+
+{% block content %}
+{# ================= 3. HERO ================= #}
+<section class="hero">
+  <div class="hero-bg" style="background-image:url('{% if school.cover_image %}{{ school.cover_image.url }}{% else %}{% static 'images/hero.jpg' %}{% endif %}')" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero-content">
+      <span class="hero-eyebrow"><i class="bi bi-mortarboard-fill me-2"></i>Welcome to {{ school.name|default:'DV Niketan School' }}</span>
+      <h1>Shaping Confident Minds for a <span class="text-gold">Brighter Tomorrow</span></h1>
+      <p class="lead mb-4">
+        {{ school.tagline|default:'A caring learning community in the heart of Birendranagar, Surkhet — committed to academic excellence, discipline and character.' }}
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'admissions:info' %}" class="btn btn-gold btn-lg"><i class="bi bi-pencil-square me-2"></i>Apply for Admission</a>
+        <a href="{% url 'school:about' %}" class="btn btn-outline-light btn-lg">Discover the School</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= 4. WELCOME / INTRODUCTION ================= #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="section-eyebrow">Welcome</span>
+        <h2 class="section-title">A School Where Every Learner Matters</h2>
+        <div class="title-rule mb-3"></div>
+        <p class="text-muted">
+          {{ school.about_summary|truncatewords:80|default:"DV Niketan School welcomes every child to a safe, disciplined and stimulating learning environment. This introduction is editable placeholder content — the school can refine it at any time from the admin panel." }}
+        </p>
+        <div class="row g-3 mt-2">
+          <div class="col-4"><div class="stat-card dash-card h-100"><div class="stat-number">{{ school.established_year|default:'20XX' }}</div><div class="stat-label">Established{% if school.established_year %}{% endif %}</div></div></div>
+          <div class="col-4"><div class="stat-card dash-card h-100"><div class="stat-number">{{ teachers.count|default:'—' }}</div><div class="stat-label">Dedicated Teachers</div></div></div>
+          <div class="col-4"><div class="stat-card dash-card h-100"><div class="stat-number">{{ programs.count|default:'—' }}</div><div class="stat-label">Academic Programs</div></div></div>
+        </div>
+        <a href="{% url 'school:about' %}" class="btn btn-outline-navy mt-3">Learn more about us <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="col-lg-6">
+        <img src="{% static 'images/campus.jpg' %}" alt="Campus of {{ school.name|default:'DV Niketan School' }}" class="rounded-4 shadow w-100" style="aspect-ratio:16/11;object-fit:cover;">
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= 5. PRINCIPAL'S MESSAGE + 6. MISSION & VISION ================= #}
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-6">
+        <span class="section-eyebrow">From the Principal's Desk</span>
+        <h2 class="section-title mb-4">A Message of Commitment</h2>
+        {% if principal_message %}
+          <blockquote class="quote-block mb-3">
+            {{ principal_message.message|truncatewords:70 }}
+          </blockquote>
+          <div class="d-flex align-items-center gap-3">
+            {% if principal_message.photo %}
+              <img src="{{ principal_message.photo.url }}" alt="Photo of {{ principal_message.person_name }}" class="rounded-circle" width="64" height="64" style="object-fit:cover;">
+            {% endif %}
+            <div>
+              <strong class="d-block">{{ principal_message.person_name }}</strong>
+              <span class="text-muted small">{{ principal_message.designation }}</span>
+            </div>
+            <a href="{% url 'school:principal_message' %}" class="read-more ms-auto">Full message <i class="bi bi-arrow-right"></i></a>
+          </div>
+        {% else %}
+          <div class="dash-card p-4 text-muted">The principal's message will appear here once published in the admin panel.</div>
+        {% endif %}
+      </div>
+      <div class="col-lg-6">
+        <span class="section-eyebrow">Our Compass</span>
+        <h2 class="section-title mb-4">Mission &amp; Vision</h2>
+        <div class="dash-card p-4 mb-3 h-100">
+          <div class="feature-ico"><i class="bi bi-bullseye"></i></div>
+          <h3 class="h5 font-display">Mission</h3>
+          <p class="text-muted mb-0">{{ mission.body|default:'Our mission statement is managed as editable content and will appear here once published.'|truncatewords:38 }}</p>
+        </div>
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-eye"></i></div>
+          <h3 class="h5 font-display">Vision</h3>
+          <p class="text-muted mb-0">{{ vision.body|default:'Our vision statement is managed as editable content and will appear here once published.'|truncatewords:38 }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= 7. ACADEMIC PROGRAMS ================= #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Academics</span>
+      <h2 class="section-title">Academic Programs</h2>
+      <p class="section-sub mx-auto">Structured learning journeys designed to support every stage of a child's development.</p>
+    </div>
+    <div class="row g-4">
+      {% for program in programs %}
+        <div class="col-md-6 col-lg-3">
+          <div class="card h-100">
+            {% if program.image %}
+              <img src="{{ program.image.url }}" class="card-img-top" alt="Illustration of {{ program.name }}" loading="lazy">
+            {% endif %}
+            <div class="card-body">
+              <h3 class="h6 card-title">{{ program.name }}</h3>
+              <p class="card-text small text-muted">{{ program.description|truncatewords:14 }}</p>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">Programs will appear here once published.</p></div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4"><a href="{% url 'academics:programs' %}" class="btn btn-outline-navy">View all programs <i class="bi bi-arrow-right ms-1"></i></a></div>
+  </div>
+</section>
+
+{# ================= 8. WHY CHOOSE US ================= #}
+<section class="section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Why DV Niketan</span>
+      <h2 class="section-title">Why Choose Our School</h2>
+    </div>
+    <div class="row g-4">
+      {% for item in infrastructures %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="dash-card p-4 h-100">
+            <div class="feature-ico"><i class="bi bi-{{ item.icon|default:'star' }}"></i></div>
+            <h3 class="h6">{{ item.title }}</h3>
+            <p class="text-muted small mb-0">{{ item.description|truncatewords:24 }}</p>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">Facility highlights will appear here once published.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ================= 9. ACHIEVEMENTS ================= #}
+{% if achievements %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">Proud Moments</span>
+        <h2 class="section-title mb-0">Our Achievements</h2>
+      </div>
+      <a href="{% url 'school:achievements' %}" class="read-more">All achievements <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for achievement in achievements %}
+        <div class="col-md-6 col-lg-3">
+          <div class="dash-card p-4 h-100">
+            {% if achievement.year %}<span class="badge-soft mb-2 d-inline-block">{{ achievement.year }}</span>{% endif %}
+            <h3 class="h6">{{ achievement.title }}</h3>
+            <p class="text-muted small mb-0">{{ achievement.description|truncatewords:16 }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= 10. TEACHERS PREVIEW ================= #}
+{% if teachers %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">Our People</span>
+        <h2 class="section-title mb-0">Meet Our Teachers</h2>
+      </div>
+      <a href="{% url 'school:teacher_list' %}" class="read-more">All teachers <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for teacher in teachers %}
+        <div class="col-6 col-lg-3">{% include "components/teacher_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= 11-13. NOTICES / EVENTS / NEWS ================= #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <div class="d-flex align-items-end justify-content-between mb-4">
+          <h2 class="h4 font-display mb-0 text-navy" style="color:var(--dv-navy)">Latest Notices</h2>
+          <a href="{% url 'notices:list' %}" class="read-more">All notices <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="d-flex flex-column gap-3">
+          {% for notice in latest_notices %}
+            <div class="dash-card p-3 d-flex gap-3 align-items-start">
+              <div class="text-center flex-shrink-0" style="min-width:52px">
+                <div class="fw-bold text-navy font-display" style="color:var(--dv-navy);font-size:1.2rem">{{ notice.published_date|date:'d' }}</div>
+                <div class="small text-uppercase text-muted" style="font-size:.68rem">{{ notice.published_date|date:'M' }}</div>
+              </div>
+              <div>
+                <a href="{% url 'notices:detail' notice.slug %}" class="fw-semibold d-block" style="color:var(--dv-navy)">{{ notice.title|truncatechars:64 }}</a>
+                <span class="small text-muted">{{ notice.description|striptags|truncatewords:10 }}</span>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted">No notices published yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex align-items-end justify-content-between mb-4">
+          <h2 class="h4 font-display mb-0" style="color:var(--dv-navy)">Events &amp; News</h2>
+          <span>
+            <a href="{% url 'events:list' %}" class="read-more me-3">Events <i class="bi bi-arrow-right"></i></a>
+            <a href="{% url 'news:list' %}" class="read-more">News <i class="bi bi-arrow-right"></i></a>
+          </span>
+        </div>
+        <div class="row g-4">
+          {% for event in upcoming_events %}
+            <div class="col-md-6">{% include "components/event_card.html" %}</div>
+          {% empty %}
+            <div class="col-12"><p class="text-muted">No upcoming events announced.</p></div>
+          {% endfor %}
+          {% for article in latest_news|slice:':1' %}
+            <div class="col-md-6">{% include "components/news_card.html" %}</div>
+          {% empty %}
+            <div class="col-12"><p class="text-muted">News articles will appear here.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= 14. GALLERY PREVIEW ================= #}
+{% if albums %}
+<section class="section">
+  <div class="container">
+    <div class="d-flex align-items-end justify-content-between mb-4 flex-wrap gap-2">
+      <div>
+        <span class="section-eyebrow">Life at School</span>
+        <h2 class="section-title mb-0">Photo Gallery</h2>
+      </div>
+      <a href="{% url 'gallery:list' %}" class="read-more">Visit gallery <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for album in albums %}
+        <div class="col-sm-6 col-lg-4">{% include "components/album_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= 15. ADMISSION CTA ================= #}
+<section class="section pt-0">
+  <div class="container">
+    <div class="cta-band">
+      <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-8">
+          <h2 class="h3 font-display">Ready to Join Our Learning Community?</h2>
+          <p class="mb-0 text-white-50">Admissions information, eligibility and the online application are available on the admission pages. The school office is happy to help with any questions.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{% url 'admissions:apply' %}" class="btn btn-gold btn-lg">Apply Online <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="{% url 'admissions:info' %}" class="btn btn-outline-light btn-lg d-block d-lg-inline mt-2 mt-lg-0 ms-lg-2">Information</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ================= 16-17. CONTACT + MAP ================= #}
+<section class="section section-alt pt-0">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-5">
+        <span class="section-eyebrow">Get in Touch</span>
+        <h2 class="section-title">Contact &amp; Location</h2>
+        <div class="title-rule mb-4"></div>
+        <ul class="list-unstyled d-flex flex-column gap-3 mb-4">
+          {% if school.address %}<li class="d-flex gap-3"><span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-geo-alt"></i></span><span>{{ school.address }}</span></li>{% endif %}
+          {% if school.phone %}<li class="d-flex gap-3"><span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-telephone"></i></span><span><a href="tel:{{ school.phone }}" class="text-decoration-none text-body">{{ school.phone }}</a></span></li>{% endif %}
+          {% if school.email %}<li class="d-flex gap-3"><span class="feature-ico mb-0" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-envelope"></i></span><span><a href="mailto:{{ school.email }}" class="text-decoration-none text-body">{{ school.email }}</a></span></li>{% endif %}
+        </ul>
+        <a href="{% url 'contact:contact' %}" class="btn btn-navy">Contact page <i class="bi bi-arrow-right ms-1"></i></a>
+      </div>
+      <div class="col-lg-7">
+        <div class="map-embed">
+          {% if school.map_embed_url %}
+            <iframe src="{{ school.map_embed_url }}" title="Map showing {{ school.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          {% else %}
+            <iframe src="https://www.google.com/maps?q=Dv+Niketan+Secondary+School&output=embed" title="Map showing {{ school.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

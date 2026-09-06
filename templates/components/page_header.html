@@ -1,0 +1,16 @@
+{% load static %}
+{# Inner-page hero banner — pass: page_title, page_subtitle (optional), cover_image (optional) #}
+<section class="page-hero d-flex align-items-center">
+  <div class="page-hero-bg" aria-hidden="true"
+       style="background-image:url('{% if cover_image %}{{ cover_image.url }}{% else %}{% static 'images/campus.jpg' %}{% endif %}')"></div>
+  <div class="container position-relative py-5">
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb page-hero-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+        {% block breadcrumb_extra %}{% endblock %}
+      </ol>
+    </nav>
+    <h1 class="page-hero-title">{{ page_title }}</h1>
+    {% if page_subtitle %}<p class="page-hero-subtitle mb-0">{{ page_subtitle }}</p>{% endif %}
+  </div>
+</section>

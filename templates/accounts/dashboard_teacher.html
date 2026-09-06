@@ -1,0 +1,62 @@
+{% extends "accounts/dashboard_base.html" %}
+{% block title %}Teacher Dashboard — DV Niketan School{% endblock %}
+{% block dash_nav %}
+  <a class="nav-link active" href="{% url 'accounts:dashboard_teacher' %}"><i class="bi bi-speedometer2"></i>Overview</a>
+{% endblock %}
+{% block dash_content %}
+  <h1 class="h4 font-display mb-1" style="color:var(--dv-navy)">Welcome, {{ profile.full_name }}</h1>
+  <p class="text-muted small mb-4">Your teaching dashboard — school updates, your classes and documents.</p>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-megaphone me-2"></i>Staff Notices</h2>
+        <div class="d-flex flex-column gap-3">
+          {% for notice in notices %}
+            <a href="{% url 'notices:detail' notice.slug %}" class="d-block text-decoration-none border-bottom pb-2">
+              <strong class="d-block" style="color:var(--dv-navy);font-size:.93rem">{{ notice.title }}</strong>
+              <span class="small text-muted">{% if notice.published_date %}{{ notice.published_date|date:'M j, Y' }}{% endif %}</span>
+            </a>
+          {% empty %}<p class="small text-muted mb-0">No notices yet.</p>{% endfor %}
+        </div>
+      </div>
+      <div class="dash-card p-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-folder2-open me-2"></i>Teaching Documents</h2>
+        <div class="d-flex flex-column gap-2">
+          {% for doc in documents %}
+            <a href="{% url 'downloads:download' doc.slug %}" class="d-flex align-items-center gap-3 text-decoration-none p-2 rounded-3" style="background:var(--dv-bg)">
+              <span class="doc-icon" style="width:38px;height:38px;font-size:1rem"><i class="bi bi-file-earmark-text"></i></span>
+              <span><strong class="d-block" style="font-size:.9rem;color:var(--dv-navy)">{{ doc.title }}</strong><span class="small text-muted">{{ doc.get_category_display }}</span></span>
+            </a>
+          {% empty %}<p class="small text-muted mb-0">No documents available.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-person-badge me-2"></i>Teaching Profile</h2>
+        {% if teacher_record %}
+          <ul class="small text-muted mb-0 list-unstyled">
+            <li class="mb-1"><strong class="text-dark">Designation:</strong> {{ teacher_record.designation|default:'Teacher' }}</li>
+            {% if teacher_record.department %}<li class="mb-1"><strong class="text-dark">Department:</strong> {{ teacher_record.department.name }}</li>{% endif %}
+            {% if teacher_record.qualification %}<li class="mb-1"><strong class="text-dark">Qualification:</strong> {{ teacher_record.qualification }}</li>{% endif %}
+            <li><strong class="text-dark">Subjects:</strong>
+              {% if teacher_record.subjects.all %}{{ teacher_record.subjects.all|join:', ' }}{% else %}—{% endif %}
+            </li>
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">Your public teacher profile will be linked here once the office connects your email (<strong>{{ profile.email|default:'set your email in profile' }}</strong>) to a teacher record.</p>
+        {% endif %}
+      </div>
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-2" style="color:var(--dv-navy)"><i class="bi bi-clipboard2-pulse me-2"></i>My Account</h2>
+        <ul class="small text-muted mb-0 list-unstyled">
+          <li class="mb-1"><strong class="text-dark">Name:</strong> {{ profile.full_name }}</li>
+          <li><strong class="text-dark">Email:</strong> {{ profile.email|default:'—' }}</li>
+        </ul>
+      </div>
+      <div class="coming-soon">
+        <i class="bi bi-stars me-2"></i>Assignment uploads and attendance tools are planned for the next phase of the teacher portal.
+      </div>
+    </div>
+  </div>
+{% endblock %}

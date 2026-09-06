@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Our Staff — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Our Staff" page_subtitle="The team that keeps our school running smoothly." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      {% for staff_member in staff_members %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <article class="card teacher-card text-center h-100">
+            <div class="teacher-photo-wrap mx-auto mt-4">
+              {% if staff_member.photo %}
+                <img src="{{ staff_member.photo.url }}" alt="Photo of {{ staff_member.name }}" class="teacher-photo" loading="lazy">
+              {% else %}
+                <span class="avatar-initials" aria-hidden="true">{{ staff_member.name|slice:":1" }}</span>
+              {% endif %}
+            </div>
+            <div class="card-body pt-3">
+              <h2 class="h6 mb-1"><a href="{% url 'school:staff_detail' staff_member.slug %}">{{ staff_member.name }}</a></h2>
+              <p class="text-muted small mb-0">{{ staff_member.position|default:'Staff' }}</p>
+            </div>
+          </article>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">Staff profiles will appear here once published.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

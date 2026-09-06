@@ -1,0 +1,96 @@
+{% load static %}
+<header>
+  {# ------- Top information bar ------- #}
+  <div class="topbar d-none d-lg-block">
+    <div class="container d-flex justify-content-between align-items-center py-2">
+      <div class="topbar-contact">
+        {% if school.address %}
+          <span class="me-3"><i class="bi bi-geo-alt-fill me-1"></i>{{ school.address }}</span>
+        {% endif %}
+        {% if school.phone and school.phone != '+977-XXXXXXXXXX' %}
+          <span class="me-3"><i class="bi bi-telephone-fill me-1"></i><a href="tel:{{ school.phone }}">{{ school.phone }}</a></span>
+        {% endif %}
+        {% if school.email and 'example.com' not in school.email %}
+          <span><i class="bi bi-envelope-fill me-1"></i><a href="mailto:{{ school.email }}">{{ school.email }}</a></span>
+        {% endif %}
+      </div>
+      <div class="topbar-links">
+        {% for link in social_links %}
+          <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ link.label|default:link.get_platform_display }}" class="ms-2">
+            <i class="bi bi-{{ link.platform }}{% if link.platform == 'other' %}link-45deg{% endif %}"></i>{% if link.platform == 'facebook' %} Facebook{% endif %}
+          </a>
+        {% endfor %}
+        <a href="{% url 'contact:contact' %}" class="ms-2">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  {# ------- Main navigation ------- #}
+  <nav class="navbar navbar-expand-lg main-nav sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+        <img src="{% if school.logo %}{{ school.logo.url }}{% else %}{% static 'images/logo.png' %}{% endif %}"
+             alt="{{ school.name|default:'DV Niketan School' }} logo" width="48" height="48" class="brand-logo">
+        <span class="brand-text">
+          <strong>{{ school.name|default:'DV Niketan School' }}</strong>
+          <small>{{ school.tagline|default:'Birendranagar, Surkhet, Nepal' }}</small>
+        </span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+              aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'core:home' %}">Home</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="{% url 'school:about' %}" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">About</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'school:about' %}">About the School</a></li>
+              <li><a class="dropdown-item" href="{% url 'school:principal_message' %}">Principal's Message</a></li>
+              <li><a class="dropdown-item" href="{% url 'school:mission' %}">Mission</a></li>
+              <li><a class="dropdown-item" href="{% url 'school:vision' %}">Vision</a></li>
+              <li><a class="dropdown-item" href="{% url 'school:history' %}">History</a></li>
+              <li><a class="dropdown-item" href="{% url 'school:achievements' %}">Achievements</a></li>
+            </ul>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="{% url 'academics:academics' %}" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">Academics</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="{% url 'academics:academics' %}">Academics Overview</a></li>
+              <li><a class="dropdown-item" href="{% url 'academics:programs' %}">Programs</a></li>
+              <li><a class="dropdown-item" href="{% url 'academics:classes' %}">Classes</a></li>
+              <li><a class="dropdown-item" href="{% url 'academics:subjects' %}">Subjects</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'school:teacher_list' %}">Teachers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'notices:list' %}">Notices</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'events:list' %}">Events</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'news:list' %}">News</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'gallery:list' %}">Gallery</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'downloads:list' %}">Downloads</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'contact:contact' %}">Contact</a></li>
+          <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+            {% if request.profile and request.profile.is_approved %}
+              <a class="btn btn-gold btn-sm px-3" href="{% url 'accounts:dashboard_home' %}"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+            {% elif request.profile %}
+              <a class="btn btn-gold btn-sm px-3" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-1"></i>My Account</a>
+            {% else %}
+              <a class="btn btn-gold btn-sm px-3" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a>
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  {% if site_settings.admission_open and site_settings.admission_banner_text %}
+    <div class="admission-banner text-center py-2">
+      <a href="{% url 'admissions:apply' %}" class="text-decoration-none text-white">
+        <i class="bi bi-megaphone-fill me-2"></i>{{ site_settings.admission_banner_text }}
+        <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+  {% endif %}
+</header>

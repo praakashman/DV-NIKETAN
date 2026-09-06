@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Admission — DV Niketan School{% endblock %}
+{% block meta_description %}Admission information, eligibility, important dates and online application for DV Niketan School, Surkhet.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Admissions" page_subtitle="Everything you need to join our learning community." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-info-circle"></i></div>
+          <h2 class="h5 font-display">Admission Information</h2>
+          <p class="text-muted small mb-0">{{ sections.info|default:"Admission information is editable placeholder content — the school publishes its official admission details from the admin panel."|linebreaks }}</p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-check2-square"></i></div>
+          <h2 class="h5 font-display">Eligibility</h2>
+          <p class="text-muted small mb-0">{{ sections.eligibility|default:"Eligibility criteria are editable placeholder content published by the school."|linebreaks }}</p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-file-earmark-check"></i></div>
+          <h2 class="h5 font-display">Required Documents</h2>
+          <p class="text-muted small mb-0">{{ sections.documents|default:"Required document list is editable placeholder content published by the school."|linebreaks }}</p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-calendar-week"></i></div>
+          <h2 class="h5 font-display">Important Dates</h2>
+          <p class="text-muted small mb-0">{{ sections.dates|default:"Important admission dates are editable placeholder content published by the school."|linebreaks }}</p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-diagram-3"></i></div>
+          <h2 class="h5 font-display">Application Process</h2>
+          <p class="text-muted small mb-0">{{ sections.process|default:"The application process description is editable placeholder content published by the school."|linebreaks }}</p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="dash-card p-4 h-100">
+          <div class="feature-ico"><i class="bi bi-cash-coin"></i></div>
+          <h2 class="h5 font-display">Fee Information</h2>
+          <p class="text-muted small mb-0">{{ sections.fees|default:"Fee information is editable placeholder content published by the school."|linebreaks }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center my-5">
+      <a href="{% url 'admissions:apply' %}" class="btn btn-gold btn-lg"><i class="bi bi-pencil-square me-2"></i>Start Online Application</a>
+    </div>
+
+    {% if faqs %}
+      <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)">Frequently Asked Questions</h2>
+      <div class="accordion" id="faqAccordion">
+        {% for faq in faqs %}
+          <div class="accordion-item acc-item">
+            <h3 class="accordion-header">
+              <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq-{{ forloop.counter }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}">
+                {{ faq.question }}
+              </button>
+            </h3>
+            <div id="faq-{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+              <div class="accordion-body text-muted small">{{ faq.answer|linebreaks }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

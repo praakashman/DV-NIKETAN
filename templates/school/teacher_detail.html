@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ teacher.name }} — DV Niketan School{% endblock %}
+{% block meta_description %}Profile of {{ teacher.name }}{% if teacher.designation %}, {{ teacher.designation }}{% endif %} at DV Niketan School.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title=teacher.name page_subtitle=teacher.designation %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-4">
+        <div class="dash-card p-4 text-center">
+          {% if teacher.photo %}
+            <img src="{{ teacher.photo.url }}" alt="Photo of {{ teacher.name }}" class="rounded-circle shadow" style="width:180px;height:180px;object-fit:cover;">
+          {% else %}
+            <span class="avatar-initials mx-auto" style="width:160px;height:160px;font-size:3.4rem">{{ teacher.name|slice:":1" }}</span>
+          {% endif %}
+          <h1 class="h5 font-display mt-3 mb-0">{{ teacher.name }}</h1>
+          <p class="text-muted small mb-3">{{ teacher.designation|default:'Teacher' }}</p>
+          <ul class="list-unstyled small text-start d-flex flex-column gap-2 mb-0">
+            {% if teacher.department %}<li><i class="bi bi-building me-2" style="color:var(--dv-gold-dark)"></i>{{ teacher.department.name }}</li>{% endif %}
+            {% if teacher.qualification %}<li><i class="bi bi-mortarboard me-2" style="color:var(--dv-gold-dark)"></i>{{ teacher.qualification }}</li>{% endif %}
+            {% if teacher.experience %}<li><i class="bi bi-briefcase me-2" style="color:var(--dv-gold-dark)"></i>{{ teacher.experience }}</li>{% endif %}
+            {% if teacher.show_email_publicly and teacher.email %}<li><i class="bi bi-envelope me-2" style="color:var(--dv-gold-dark)"></i>{{ teacher.email }}</li>{% endif %}
+            {% if teacher.show_phone_publicly and teacher.phone %}<li><i class="bi bi-telephone me-2" style="color:var(--dv-gold-dark)"></i>{{ teacher.phone }}</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <h2 class="h4 font-display" style="color:var(--dv-navy)">About {{ teacher.name }}</h2>
+        <div class="title-rule mb-4"></div>
+        <p class="text-muted">{{ teacher.bio|default:"A profile biography will appear here once published by the school."|linebreaks }}</p>
+        {% if teacher.subjects.all %}
+          <h3 class="h6 mt-4 mb-2">Subjects</h3>
+          <div class="d-flex flex-wrap gap-2">
+            {% for subject in teacher.subjects.all %}<span class="badge-soft">{{ subject.name }}</span>{% endfor %}
+          </div>
+        {% endif %}
+        <a href="{% url 'school:teacher_list' %}" class="btn btn-outline-navy mt-4"><i class="bi bi-arrow-left me-1"></i>Back to all teachers</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

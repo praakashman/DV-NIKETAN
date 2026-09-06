@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — DV Niketan School{% endblock %}
+{% block meta_description %}Contact DV Niketan School, Birendranagar, Surkhet — address, phone, email and message form.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Contact Us" page_subtitle="We would love to hear from you." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      {% for block in contact_blocks %}
+        <div class="col-md-4">
+          <div class="dash-card p-4 text-center h-100">
+            <span class="feature-ico"><i class="bi bi-geo-alt"></i></span>
+            <h2 class="h6">Visit Us</h2>
+            <p class="small text-muted mb-0">{{ block.address|default:school.address }}</p>
+            {% if block.office_hours %}<p class="small text-muted mb-0 mt-2"><i class="bi bi-clock me-1"></i>{{ block.office_hours }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="dash-card p-4 text-center h-100">
+            <span class="feature-ico"><i class="bi bi-telephone"></i></span>
+            <h2 class="h6">Call Us</h2>
+            <p class="small text-muted mb-0"><a href="tel:{{ block.phone|default:school.phone }}" class="text-decoration-none text-muted">{{ block.phone|default:school.phone }}</a>{% if school.secondary_phone %}<br><a href="tel:{{ school.secondary_phone }}" class="text-decoration-none text-muted">{{ school.secondary_phone }}</a>{% endif %}</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="dash-card p-4 text-center h-100">
+            <span class="feature-ico"><i class="bi bi-envelope"></i></span>
+            <h2 class="h6">Email Us</h2>
+            <p class="small text-muted mb-0"><a href="mailto:{{ block.email|default:school.email }}" class="text-decoration-none text-muted">{{ block.email|default:school.email }}</a></p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)">Send a Message</h2>
+        <form method="post" class="dash-card p-4" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="{{ form.name.id_for_label }}" class="form-label">Your name</label>
+              {{ form.name }}{% for e in form.name.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+              {{ form.email }}{% for e in form.email.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.phone.id_for_label }}" class="form-label">Phone (optional)</label>
+              {{ form.phone }}{% for e in form.phone.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ form.subject.id_for_label }}" class="form-label">Subject</label>
+              {{ form.subject }}{% for e in form.subject.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label for="{{ form.message.id_for_label }}" class="form-label">Message</label>
+              {{ form.message }}{% for e in form.message.errors %}<div class="small text-danger mt-1">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold mt-4 px-4"><i class="bi bi-send me-2"></i>Send Message</button>
+        </form>
+      </div>
+      <div class="col-lg-6">
+        <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)">Find Us</h2>
+        <div class="map-embed">
+          {% if school.map_embed_url %}
+            <iframe src="{{ school.map_embed_url }}" title="Map showing {{ school.name }}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+          {% else %}
+            <iframe src="https://www.google.com/maps?q=Dv+Niketan+Secondary+School&output=embed" title="Map showing {{ school.name }}" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

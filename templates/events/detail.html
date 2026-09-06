@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — DV Niketan Events{% endblock %}
+{% block meta_description %}{{ event.description|striptags|truncatewords:30 }}{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Event Details" %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4">
+      <article class="col-lg-8">
+        <div class="dash-card p-4 p-lg-5">
+          {% if event.featured_image %}
+            <img src="{{ event.featured_image.url }}" class="rounded-3 mb-4 w-100" style="aspect-ratio:16/8;object-fit:cover;" alt="Image for event: {{ event.title }}">
+          {% endif %}
+          <h1 class="h3 font-display" style="color:var(--dv-navy)">{{ event.title }}</h1>
+          <ul class="list-unstyled d-flex flex-wrap gap-4 my-3">
+            {% if event.event_date %}<li><i class="bi bi-calendar3 me-2" style="color:var(--dv-gold-dark)"></i>{{ event.event_date|date:'l, F j, Y' }}</li>{% endif %}
+            {% if event.start_time %}<li><i class="bi bi-clock me-2" style="color:var(--dv-gold-dark)"></i>{{ event.start_time|time:'g:i A' }}{% if event.end_time %} – {{ event.end_time|time:'g:i A' }}{% endif %}</li>{% endif %}
+            {% if event.location %}<li><i class="bi bi-geo-alt me-2" style="color:var(--dv-gold-dark)"></i>{{ event.location }}</li>{% endif %}
+          </ul>
+          <div class="text-muted">{{ event.description|linebreaks }}</div>
+          {% if event.registration_required %}
+            <div class="alert alert-info mt-4 mb-0"><i class="bi bi-info-circle me-2"></i>This event requires registration. Please contact the school office.</div>
+          {% endif %}
+        </div>
+        <a href="{% url 'events:list' %}" class="btn btn-outline-navy mt-4"><i class="bi bi-arrow-left me-1"></i>All events</a>
+      </article>
+      <aside class="col-lg-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)">More Upcoming Events</h2>
+        <div class="d-flex flex-column gap-3">
+          {% for other in upcoming_events %}
+            <a href="{% url 'events:detail' other.slug %}" class="dash-card p-3 d-block text-decoration-none">
+              <strong class="d-block" style="color:var(--dv-navy)">{{ other.title|truncatechars:52 }}</strong>
+              <span class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ other.event_date|date:'M j, Y' }}</span>
+            </a>
+          {% empty %}
+            <p class="text-muted small">No other upcoming events.</p>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

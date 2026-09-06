@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Events — DV Niketan School{% endblock %}
+{% block meta_description %}Upcoming and past events at DV Niketan School, Surkhet.{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="School Events" page_subtitle="Celebrate learning, culture and community with us." %}
+<section class="section section-alt">
+  <div class="container">
+    <form method="get" class="row g-2 mb-4" role="search">
+      <div class="col-md-8 col-lg-6">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search events…" aria-label="Search events">
+        </div>
+      </div>
+      <div class="col-auto"><button class="btn btn-navy px-4" type="submit">Search</button></div>
+    </form>
+
+    <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)"><i class="bi bi-calendar-event me-2"></i>Upcoming Events</h2>
+    <div class="row g-4 mb-5">
+      {% for event in upcoming_page.object_list %}
+        <div class="col-md-6 col-lg-4">{% include "components/event_card.html" %}</div>
+      {% empty %}
+        <div class="col-12"><div class="dash-card p-5 text-center text-muted"><i class="bi bi-calendar-x display-5 d-block mb-2"></i>No upcoming events scheduled yet.</div></div>
+      {% endfor %}
+    </div>
+    {% include "components/pagination.html" with page_obj=upcoming_page %}
+
+    <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)"><i class="bi bi-clock-history me-2"></i>Past Events</h2>
+    <div class="row g-4">
+      {% for event in past_page.object_list %}
+        <div class="col-md-6 col-lg-4">{% include "components/event_card.html" %}</div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">No past events to show.</p></div>
+      {% endfor %}
+    </div>
+    {% include "components/pagination.html" with page_obj=past_page page_key="past_page" %}
+  </div>
+</section>
+{% endblock %}

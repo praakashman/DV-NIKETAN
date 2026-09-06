@@ -1,0 +1,45 @@
+{% extends "accounts/dashboard_base.html" %}
+{% block title %}My Profile — DV Niketan School{% endblock %}
+{% block dash_nav %}
+  <a class="nav-link active" href="{% url 'accounts:profile' %}"><i class="bi bi-person-gear"></i>Profile</a>
+  {% if profile.dashboard_url_name %}<a class="nav-link" href="{% url 'accounts:dashboard_home' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>{% endif %}
+{% endblock %}
+{% block dash_content %}
+  <h1 class="h4 font-display mb-1" style="color:var(--dv-navy)">My Profile</h1>
+  <p class="text-muted small mb-4">Your identity comes from your sign-in; you may update your phone number and photo.</p>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="dash-card p-4 text-center">
+        {% if profile.photo %}
+          <img src="{{ profile.photo.url }}" alt="Photo of {{ profile.full_name }}" class="rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+        {% else %}
+          <span class="dash-avatar mx-auto">{{ profile.full_name|slice:":1" }}</span>
+        {% endif %}
+        <h2 class="h6 mt-3 mb-0">{{ profile.full_name }}</h2>
+        <span class="badge-soft">{{ profile.get_role_display }}</span>
+        <hr>
+        <ul class="small text-muted text-start mb-0 list-unstyled">
+          <li class="mb-1"><strong class="text-dark">Email:</strong> {{ profile.email|default:'—' }}</li>
+          <li><strong class="text-dark">Clerk ID:</strong> {{ profile.clerk_user_id|default:'local development account' }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <form method="post" enctype="multipart/form-data" class="dash-card p-4" novalidate>
+        {% csrf_token %}
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)">Update details</h2>
+        <div class="mb-3">
+          <label for="phone" class="form-label">Phone number</label>
+          <input type="tel" id="phone" name="phone" value="{{ profile.phone }}" class="form-control" placeholder="98XXXXXXXX" maxlength="20">
+          <div class="form-hint mt-1">7–15 digits, without spaces.</div>
+        </div>
+        <div class="mb-4">
+          <label for="photo" class="form-label">Profile photo</label>
+          <input type="file" id="photo" name="photo" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+          <div class="form-hint mt-1">JPG, PNG or WEBP up to 5 MB.</div>
+        </div>
+        <button type="submit" class="btn btn-gold"><i class="bi bi-check2 me-1"></i>Save changes</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

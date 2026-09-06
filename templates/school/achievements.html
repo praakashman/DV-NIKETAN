@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Achievements — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Our Achievements" page_subtitle="Celebrating the milestones and successes of our students and school." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4">
+      {% for a in achievements %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            {% if a.image %}
+              <img src="{{ a.image.url }}" class="card-img-top" alt="Image for achievement: {{ a.title }}" style="aspect-ratio:16/10;object-fit:cover;" loading="lazy">
+            {% endif %}
+            <div class="card-body">
+              {% if a.year %}<span class="badge-soft mb-2 d-inline-block">{{ a.year }}</span>{% endif %}
+              <h2 class="h6 card-title">{{ a.title }}</h2>
+              <p class="card-text small text-muted mb-0">{{ a.description }}</p>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">Achievements will appear here once published.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

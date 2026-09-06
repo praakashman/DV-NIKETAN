@@ -1,0 +1,25 @@
+{% comment %}Event card — pass: event (object){% endcomment %}
+<article class="card event-card h-100">
+  <div class="event-date-chip text-center">
+    <span class="day">{{ event.event_date|date:'d' }}</span>
+    <span class="mon">{{ event.event_date|date:'M' }}</span>
+  </div>
+  {% if event.featured_image %}
+    <a href="{% url 'events:detail' event.slug %}" class="card-img-link">
+      <img src="{{ event.featured_image.url }}" class="card-img-top" alt="Image for event: {{ event.title }}" loading="lazy">
+    </a>
+  {% endif %}
+  <div class="card-body pt-4">
+    <h3 class="h6 card-title"><a href="{% url 'events:detail' event.slug %}">{{ event.title }}</a></h3>
+    <ul class="event-meta list-unstyled small text-muted mb-2">
+      {% if event.start_time %}<li><i class="bi bi-clock"></i> {{ event.start_time|time:'g:i A' }}{% if event.end_time %} – {{ event.end_time|time:'g:i A' }}{% endif %}</li>{% endif %}
+      {% if event.location %}<li><i class="bi bi-geo-alt"></i> {{ event.location }}</li>{% endif %}
+    </ul>
+    <p class="card-text small text-muted mb-0">{{ event.description|striptags|truncatewords:16 }}</p>
+  </div>
+  <div class="card-footer bg-transparent border-0 pt-0">
+    <span class="badge rounded-pill {% if event.is_past %}bg-secondary{% else %}bg-navy{% endif %}">
+      {% if event.is_past %}Past event{% else %}Upcoming{% endif %}
+    </span>
+  </div>
+</article>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Application Received — DV Niketan School{% endblock %}
+{% block content %}
+<section class="section section-alt">
+  <div class="container text-center" style="max-width:620px">
+    <span class="feature-ico" style="width:88px;height:88px;font-size:2.6rem;border-radius:50%"><i class="bi bi-check2-circle"></i></span>
+    <h1 class="section-title mt-3">Application Submitted</h1>
+    <p class="text-muted">Thank you for applying to DV Niketan School. Your application has been received by the school office.</p>
+    <div class="dash-card p-4 my-4">
+      <span class="small text-muted d-block">Your reference number</span>
+      <strong class="font-display" style="font-size:1.6rem;color:var(--dv-navy)">{{ reference }}</strong>
+    </div>
+    <p class="small text-muted">Please keep this reference number safe — you may be asked to quote it during follow-up.</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <a href="{% url 'core:home' %}" class="btn btn-navy">Back to home</a>
+      <a href="{% url 'admissions:info' %}" class="btn btn-outline-navy">Admission information</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "accounts/dashboard_base.html" %}
+{% block title %}Management Dashboard — DV Niketan School{% endblock %}
+{% block dash_nav %}
+  <a class="nav-link active" href="{% url 'accounts:dashboard_management' %}"><i class="bi bi-speedometer2"></i>Overview</a>
+{% endblock %}
+{% block dash_content %}
+  <h1 class="h4 font-display mb-1" style="color:var(--dv-navy)">Management Overview</h1>
+  <p class="text-muted small mb-4">Content, admissions and communication at a glance. Full editing is available in Django Admin.</p>
+
+  <div class="row g-3 mb-4">
+    {% for label, count in stats.items %}
+      <div class="col-6 col-md-4 col-xl-2">
+        <div class="dash-card stat-card">
+          <div class="stat-number">{{ count }}</div>
+          <div class="stat-label">{{ label|title }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="dash-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 font-display mb-0" style="color:var(--dv-navy)"><i class="bi bi-mortarboard me-2"></i>Recent Admission Applications</h2>
+          <a href="/django-admin/admissions/admissionapplication/" class="small">Open admin</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Ref</th><th>Applicant</th><th>Class</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for app in applications %}
+                <tr>
+                  <td class="small text-muted">{{ app.reference_no }}</td>
+                  <td class="small">{{ app.full_name }}</td>
+                  <td class="small">{{ app.class_applied.name }}</td>
+                  <td><span class="badge rounded-pill bg-navy small">{{ app.get_status_display }}</span></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="small text-muted py-4 text-center">No applications yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dash-card p-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-envelope-paper me-2"></i>Latest Contact Messages</h2>
+        <div class="d-flex flex-column gap-2">
+          {% for msg in messages %}
+            <div class="p-2 rounded-3" style="background:var(--dv-bg)">
+              <div class="d-flex justify-content-between gap-2">
+                <strong style="font-size:.88rem">{{ msg.subject }}</strong>
+                {% if not msg.is_read %}<span class="badge bg-danger-subtle text-danger" style="font-size:.65rem">NEW</span>{% endif %}
+              </div>
+              <span class="small text-muted">{{ msg.name }} — {{ msg.created_at|date:'M j, Y g:i A' }}</span>
+            </div>
+          {% empty %}
+            <p class="small text-muted mb-0">No messages yet.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-lightning-charge me-2"></i>Quick Actions (Django Admin)</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/django-admin/notices/notice/add/" class="btn btn-outline-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New Notice</a>
+          <a href="/django-admin/events/event/add/" class="btn btn-outline-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New Event</a>
+          <a href="/django-admin/news/news/add/" class="btn btn-outline-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New News</a>
+          <a href="/django-admin/gallery/galleryalbum/add/" class="btn btn-outline-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New Album</a>
+          <a href="/django-admin/downloads/document/add/" class="btn btn-outline-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>New Document</a>
+          <a href="/django-admin/accounts/userprofile/" class="btn btn-outline-navy btn-sm"><i class="bi bi-people me-1"></i>User Roles</a>
+          <a href="/django-admin/school/schoolprofile/" class="btn btn-outline-navy btn-sm"><i class="bi bi-building me-1"></i>School Profile</a>
+          <a href="/django-admin/" class="btn btn-navy btn-sm"><i class="bi bi-sliders me-1"></i>Full Admin Panel</a>
+        </div>
+      </div>
+      <div class="dash-card p-4">
+        <h2 class="h6 font-display mb-2" style="color:var(--dv-navy)"><i class="bi bi-shield-check me-2"></i>Authorisation Reminder</h2>
+        <p class="small text-muted mb-0">New sign-ins appear in <em>Accounts → User Profiles</em> as <strong>Pending approval</strong> and receive no dashboard access until a role is assigned. Review pending accounts regularly.</p>
+      </div>
+    </div>
+  </div>
+{% endblock %}

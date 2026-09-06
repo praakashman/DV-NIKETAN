@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Gallery — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Photo Gallery" page_subtitle="Moments and memories from school life." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4">
+      {% for album in albums %}
+        <div class="col-sm-6 col-lg-4">{% include "components/album_card.html" %}</div>
+      {% empty %}
+        <div class="col-12"><div class="dash-card p-5 text-center text-muted"><i class="bi bi-images display-5 d-block mb-2"></i>Photo albums will appear here once published.</div></div>
+      {% endfor %}
+    </div>
+    {% include "components/pagination.html" %}
+  </div>
+</section>
+{% endblock %}

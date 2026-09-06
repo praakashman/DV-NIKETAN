@@ -1,0 +1,19 @@
+{% comment %}Gallery album card — pass: album (object){% endcomment %}
+<article class="card album-card h-100">
+  <a href="{% url 'gallery:album' album.slug %}" class="card-img-link album-cover">
+    {% if album.cover_image %}
+      <img src="{{ album.cover_image.url }}" class="card-img-top" alt="Cover of album: {{ album.title }}" loading="lazy">
+    {% elif album.images.first %}
+      <img src="{{ album.images.first.image.url }}" class="card-img-top" alt="Cover of album: {{ album.title }}" loading="lazy">
+    {% else %}
+      <div class="album-placeholder d-flex align-items-center justify-content-center">
+        <i class="bi bi-images"></i>
+      </div>
+    {% endif %}
+    <span class="album-count"><i class="bi bi-images me-1"></i>{{ album.images.count }} photo{{ album.images.count|pluralize }}</span>
+  </a>
+  <div class="card-body">
+    <h3 class="h6 mb-1"><a href="{% url 'gallery:album' album.slug %}">{{ album.title }}</a></h3>
+    {% if album.description %}<p class="small text-muted mb-0">{{ album.description|truncatewords:12 }}</p>{% endif %}
+  </div>
+</article>

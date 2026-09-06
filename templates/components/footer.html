@@ -1,0 +1,51 @@
+<footer class="site-footer mt-auto">
+  <div class="container">
+    <div class="row gy-4 py-5">
+      <div class="col-12 col-md-6 col-lg-4">
+        <h5 class="footer-heading">{{ school.name|default:'DV Niketan School' }}</h5>
+        <p class="footer-about">{{ site_settings.footer_about|default:'DV Niketan School — official website.' }}</p>
+        {% for link in social_links %}
+          <a href="{{ link.url }}" class="social-btn me-2" target="_blank" rel="noopener noreferrer"
+             aria-label="{{ link.label|default:link.get_platform_display }}">
+            <i class="bi bi-{{ link.platform }}{% if link.platform == 'other' %}link-45deg{% endif %}"></i>
+          </a>
+        {% endfor %}
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <h6 class="footer-heading">Quick Links</h6>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:home' %}">Home</a></li>
+          <li><a href="{% url 'school:about' %}">About</a></li>
+          <li><a href="{% url 'academics:academics' %}">Academics</a></li>
+          <li><a href="{% url 'school:teacher_list' %}">Teachers</a></li>
+          <li><a href="{% url 'gallery:list' %}">Gallery</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-3 col-lg-3">
+        <h6 class="footer-heading">Important</h6>
+        <ul class="footer-links">
+          <li><a href="{% url 'notices:list' %}">Notices</a></li>
+          <li><a href="{% url 'events:list' %}">Events</a></li>
+          <li><a href="{% url 'downloads:list' %}">Downloads</a></li>
+          <li><a href="{% url 'admissions:info' %}">Admission</a></li>
+          <li><a href="{% url 'contact:contact' %}">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <h6 class="footer-heading">Contact</h6>
+        <ul class="footer-contact">
+          {% if school.address %}<li><i class="bi bi-geo-alt-fill"></i> {{ school.address }}</li>{% endif %}
+          {% if school.phone %}<li><i class="bi bi-telephone-fill"></i> <a href="tel:{{ school.phone }}" class="text-white text-decoration-none">{{ school.phone }}</a></li>{% endif %}
+          {% if school.email %}<li><i class="bi bi-envelope-fill"></i> <a href="mailto:{{ school.email }}" class="text-white text-decoration-none">{{ school.email }}</a></li>{% endif %}
+        </ul>
+        <a href="{% url 'admissions:apply' %}" class="btn btn-gold btn-sm mt-2">Apply for Admission</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom py-3">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <span>&copy; {{ current_year }} {{ school.name|default:'DV Niketan School' }}. {{ site_settings.footer_copyright|default:'All rights reserved.' }}</span>
+      <span class="small">Birendranagar, Surkhet, Nepal</span>
+    </div>
+  </div>
+</footer>

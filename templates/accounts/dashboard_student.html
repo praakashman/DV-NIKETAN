@@ -1,0 +1,61 @@
+{% extends "accounts/dashboard_base.html" %}
+{% block title %}Student Dashboard — DV Niketan School{% endblock %}
+{% block dash_nav %}
+  <a class="nav-link active" href="{% url 'accounts:dashboard_student' %}"><i class="bi bi-speedometer2"></i>Overview</a>
+{% endblock %}
+{% block dash_content %}
+  <h1 class="h4 font-display mb-1" style="color:var(--dv-navy)">Welcome, {{ profile.full_name }}</h1>
+  <p class="text-muted small mb-4">Your student dashboard — school updates and documents in one place.</p>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-megaphone me-2"></i>Recent Notices</h2>
+        <div class="d-flex flex-column gap-3">
+          {% for notice in notices %}
+            <a href="{% url 'notices:detail' notice.slug %}" class="d-block text-decoration-none border-bottom pb-2">
+              <strong class="d-block" style="color:var(--dv-navy);font-size:.93rem">{{ notice.title }}</strong>
+              <span class="small text-muted">{% if notice.published_date %}{{ notice.published_date|date:'M j, Y' }}{% endif %} — {{ notice.description|striptags|truncatewords:10 }}</span>
+            </a>
+          {% empty %}<p class="small text-muted mb-0">No notices yet.</p>{% endfor %}
+        </div>
+      </div>
+      <div class="dash-card p-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-file-earmark-arrow-down me-2"></i>Documents</h2>
+        <div class="d-flex flex-column gap-2">
+          {% for doc in documents %}
+            <a href="{% url 'downloads:download' doc.slug %}" class="d-flex align-items-center gap-3 text-decoration-none p-2 rounded-3" style="background:var(--dv-bg)">
+              <span class="doc-icon" style="width:38px;height:38px;font-size:1rem"><i class="bi bi-file-earmark-text"></i></span>
+              <span><strong class="d-block" style="font-size:.9rem;color:var(--dv-navy)">{{ doc.title }}</strong><span class="small text-muted">{{ doc.get_category_display }}</span></span>
+            </a>
+          {% empty %}<p class="small text-muted mb-0">No documents available.</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-3" style="color:var(--dv-navy)"><i class="bi bi-calendar-event me-2"></i>Upcoming Events</h2>
+        {% for event in events %}
+          <a href="{% url 'events:detail' event.slug %}" class="d-flex gap-3 align-items-center text-decoration-none mb-3">
+            <div class="text-center flex-shrink-0 dash-card p-2" style="min-width:52px">
+              <div class="fw-bold font-display" style="color:var(--dv-navy)">{{ event.event_date|date:'d' }}</div>
+              <div class="small text-muted" style="font-size:.65rem">{{ event.event_date|date:'M' }}</div>
+            </div>
+            <span style="color:var(--dv-ink);font-size:.9rem">{{ event.title|truncatechars:44 }}</span>
+          </a>
+        {% empty %}<p class="small text-muted mb-0">No upcoming events.</p>{% endfor %}
+      </div>
+      <div class="dash-card p-4 mb-4">
+        <h2 class="h6 font-display mb-2" style="color:var(--dv-navy)"><i class="bi bi-person me-2"></i>My Profile</h2>
+        <ul class="small text-muted mb-0 list-unstyled">
+          <li class="mb-1"><strong class="text-dark">Name:</strong> {{ profile.full_name }}</li>
+          <li class="mb-1"><strong class="text-dark">Email:</strong> {{ profile.email|default:'—' }}</li>
+          <li><strong class="text-dark">Phone:</strong> {{ profile.phone|default:'—' }}</li>
+        </ul>
+      </div>
+      <div class="coming-soon">
+        <i class="bi bi-stars me-2"></i>Results, attendance, assignments and class routine modules are planned for the next phase of the school portal.
+      </div>
+    </div>
+  </div>
+{% endblock %}

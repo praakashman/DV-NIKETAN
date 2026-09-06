@@ -1,0 +1,34 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DV Niketan School — Official Website{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site_settings.meta_description|default:'DV Niketan School, Birendranagar, Surkhet, Nepal — official website. Notices, events, admissions, academics and more.' }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:site_name" content="{{ school.name|default:'DV Niketan School' }}">
+  <meta property="og:title" content="{% block og_title %}{{ self.title }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site_settings.meta_description }}{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta property="og:image" content="{% block og_image %}{% if site_settings.og_image %}{{ site_settings.og_image.url }}{% elif school.cover_image %}{{ school.cover_image.url }}{% else %}{% static 'images/hero.jpg' %}{% endif %}{% endblock %}">
+  <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% if site_settings.admission_open %}<meta name="robots" content="index, follow">{% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% include "components/navbar.html" %}
+  <main id="main-content">
+    {% include "components/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+  {% include "components/footer.html" %}
+  <script src="{% static 'vendor/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/site.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

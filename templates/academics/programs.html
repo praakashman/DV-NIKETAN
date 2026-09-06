@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Academic Programs — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Academic Programs" page_subtitle="Structured streams that support every stage of learning." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-4">
+      {% for program in programs %}
+        <div class="col-md-6">
+          <div class="card h-100">
+            {% if program.image %}<img src="{{ program.image.url }}" class="card-img-top" alt="Illustration of {{ program.name }}" style="aspect-ratio:16/9;object-fit:cover;" loading="lazy">{% endif %}
+            <div class="card-body">
+              <h2 class="h5 font-display card-title">{{ program.name }}</h2>
+              <p class="card-text text-muted small">{{ program.description|linebreaks }}</p>
+              <p class="small mb-0"><strong>{{ program.classes.count }}</strong> classes &middot; <strong>{{ program.subjects.count }}</strong> subjects listed</p>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted text-center">Programs will appear here once published.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

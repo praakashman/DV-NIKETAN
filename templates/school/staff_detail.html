@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ staff_member.name }} — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title=staff_member.name page_subtitle=staff_member.position %}
+<section class="section section-alt">
+  <div class="container" style="max-width:820px">
+    <div class="dash-card p-4 p-lg-5 text-center">
+      {% if staff_member.photo %}
+        <img src="{{ staff_member.photo.url }}" alt="Photo of {{ staff_member.name }}" class="rounded-circle shadow" style="width:150px;height:150px;object-fit:cover;">
+      {% else %}
+        <span class="avatar-initials mx-auto" style="width:140px;height:140px;font-size:3rem">{{ staff_member.name|slice:":1" }}</span>
+      {% endif %}
+      <h1 class="h4 font-display mt-3 mb-1">{{ staff_member.name }}</h1>
+      <p class="text-muted small">{{ staff_member.position|default:'Staff' }}{% if staff_member.department %} — {{ staff_member.department.name }}{% endif %}</p>
+      <div class="text-start mt-4">
+        <p class="text-muted mb-0">{{ staff_member.bio|default:"A profile biography will appear here once published by the school."|linebreaks }}</p>
+      </div>
+      <a href="{% url 'school:staff_list' %}" class="btn btn-outline-navy mt-4"><i class="bi bi-arrow-left me-1"></i>Back to all staff</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

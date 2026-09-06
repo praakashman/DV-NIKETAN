@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Subjects — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Subjects" page_subtitle="Curriculum areas offered across our programs." %}
+<section class="section section-alt">
+  <div class="container">
+    {% for program in programs %}
+      {% if program.subjects.all %}
+        <h2 class="h5 font-display mb-3" style="color:var(--dv-navy)">{{ program.name }}</h2>
+        <div class="row g-3 mb-4">
+          {% for subject in program.subjects.all %}
+            <div class="col-md-6 col-lg-4">
+              <div class="dash-card p-3 h-100">
+                <div class="d-flex gap-3 align-items-center">
+                  <span class="doc-icon"><i class="bi bi-book"></i></span>
+                  <div>
+                    <strong class="d-block">{{ subject.name }}</strong>
+                    {% if subject.code %}<span class="small text-muted">Code: {{ subject.code }}</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    {% for subject in subjects %}
+      {% if not subject.program %}
+        <div class="dash-card p-3 d-inline-flex gap-3 align-items-center me-2 mb-2">
+          <span class="doc-icon"><i class="bi bi-book"></i></span>
+          <strong>{{ subject.name }}</strong>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

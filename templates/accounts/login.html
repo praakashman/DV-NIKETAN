@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Sign In — DV Niketan School{% endblock %}
+{% block content %}
+<section class="section section-alt">
+  <div class="container" style="max-width:940px">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5 d-none d-lg-block">
+        <div class="cta-band h-100 d-flex flex-column justify-content-center">
+          <h1 class="h3 font-display">Welcome Back</h1>
+          <p class="text-white-50 mb-0">Sign in to access your personal dashboard — notices, documents and school information in one place.</p>
+          <hr class="border-light opacity-25 my-4">
+          <ul class="list-unstyled small text-white-50 mb-0">
+            <li class="mb-2"><i class="bi bi-shield-check me-2 text-warning"></i>Secure authentication</li>
+            <li class="mb-2"><i class="bi bi-people me-2 text-warning"></i>Role-based access</li>
+            <li><i class="bi bi-bell me-2 text-warning"></i>School updates</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="dash-card p-4 p-lg-5">
+          {% if clerk_enabled %}
+            {# ---------- Clerk mode ---------- #}
+            <h2 class="h4 font-display mb-2" style="color:var(--dv-navy)">Sign in to continue</h2>
+            <p class="text-muted small mb-4">Authentication is handled securely by Clerk. Complete the sign-in below; the school office assigns your role after verification.</p>
+            <div id="clerk-sign-in"></div>
+            {% block extra_scripts %}
+              <script async src="https://{{ clerk_frontend_api }}{{ clerk_script_path|default:'/v1/clerk.browser.js' }}"
+                      data-clerk-publishable-key="{{ clerk_publishable_key }}"></script>
+              <script>
+                window.addEventListener("load", function () {
+                  function mount() {
+                    if (window.Clerk) {
+                      window.Clerk.load().then(function () {
+                        window.Clerk.mountSignIn(document.getElementById("clerk-sign-in"));
+                      });
+                    } else {
+                      setTimeout(mount, 400);
+                    }
+                  }
+                  mount();
+                });
+              </script>
+            {% endblock %}
+          {% else %}
+            {# ---------- Local development mode ---------- #}
+            <h2 class="h4 font-display mb-2" style="color:var(--dv-navy)">Sign in</h2>
+            <p class="text-muted small mb-4">
+              Development sign-in (used while Clerk credentials are not configured on this environment).
+              In production this page mounts the Clerk sign-in component instead.
+            </p>
+            <form method="post" action="{% url 'login' %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ next }}">
+              <div class="mb-3">
+                <label for="id_username" class="form-label">Username</label>
+                <input type="text" name="username" id="id_username" class="form-control" autofocus autocomplete="username" required>
+              </div>
+              <div class="mb-4">
+                <label for="id_password" class="form-label">Password</label>
+                <input type="password" name="password" id="id_password" class="form-control" autocomplete="current-password" required>
+              </div>
+              <button type="submit" class="btn btn-gold w-100">Sign in <i class="bi bi-box-arrow-in-right ms-1"></i></button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

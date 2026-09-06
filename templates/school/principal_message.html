@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Principal's Message — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Principal's Message" page_subtitle="Words of guidance from the head of our school." %}
+<section class="section section-alt">
+  <div class="container">
+    {% if principal_message %}
+      <div class="row g-5 align-items-center">
+        <div class="col-lg-4 text-center">
+          {% if principal_message.photo %}
+            <img src="{{ principal_message.photo.url }}" alt="Photo of {{ principal_message.person_name }}"
+                 class="rounded-4 shadow" style="max-width:300px;width:100%;aspect-ratio:4/5;object-fit:cover;">
+          {% else %}
+            <span class="avatar-initials rounded-4 mx-auto d-flex align-items-center justify-content-center shadow" style="max-width:220px;height:260px;font-size:4rem">{{ principal_message.person_name|slice:":1" }}</span>
+          {% endif %}
+          <h2 class="h5 font-display mt-3 mb-0">{{ principal_message.person_name }}</h2>
+          <span class="text-muted small">{{ principal_message.designation }}</span>
+        </div>
+        <div class="col-lg-8">
+          <i class="bi bi-quote display-4" style="color:var(--dv-gold)" aria-hidden="true"></i>
+          <div class="quote-block fs-6">{{ principal_message.message|linebreaks }}</div>
+        </div>
+      </div>
+    {% else %}
+      <p class="text-muted text-center">The principal's message will be published soon.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

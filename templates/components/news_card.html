@@ -1,0 +1,20 @@
+{% comment %}News card — pass: article (object){% endcomment %}
+<article class="card news-card h-100">
+  {% if article.featured_image %}
+    <a href="{% url 'news:detail' article.slug %}" class="card-img-link">
+      <img src="{{ article.featured_image.url }}" class="card-img-top" alt="Cover image for: {{ article.title }}" loading="lazy">
+    </a>
+  {% endif %}
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-2 mb-2 small text-muted">
+      {% if article.published_date %}<time datetime="{{ article.published_date|date:'Y-m-d' }}">{{ article.published_date|date:'M j, Y' }}</time>{% endif %}
+      <span aria-hidden="true">•</span>
+      <span>{{ article.display_author }}</span>
+    </div>
+    <h3 class="h6 card-title"><a href="{% url 'news:detail' article.slug %}">{{ article.title }}</a></h3>
+    <p class="card-text small text-muted mb-0">{{ article.summary|default:article.content|striptags|truncatewords:20 }}</p>
+  </div>
+  <div class="card-footer bg-transparent border-0 pt-0">
+    <a href="{% url 'news:detail' article.slug %}" class="read-more">Read more <i class="bi bi-arrow-right"></i></a>
+  </div>
+</article>

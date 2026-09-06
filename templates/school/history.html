@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Our History — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Our History" page_subtitle="Milestones from our journey." %}
+<section class="section section-alt">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <div class="quote-block mb-4">{{ school.history|default:"The official history of the school is editable placeholder content. Once approved by the school, it will appear here — founding year, growth story and key moments can all be managed from the admin panel."|linebreaks }}</div>
+      </div>
+      <div class="col-lg-6">
+        {% if milestones %}
+          <div class="timeline">
+            {% for m in milestones %}
+              <div class="timeline-item">
+                {% if m.year %}<span class="badge-soft mb-1 d-inline-block">{{ m.year }}</span>{% endif %}
+                <h3 class="h6 mb-1">{{ m.title }}</h3>
+                <p class="small text-muted mb-0">{{ m.description|truncatewords:24 }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">Milestones will appear here once published.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

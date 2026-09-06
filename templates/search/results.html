@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} — DV Niketan School{% endblock %}
+{% block content %}
+{% include "components/page_header.html" with page_title="Search" page_subtitle="Find notices, news, events, documents and teacher profiles." %}
+<section class="section section-alt">
+  <div class="container" style="max-width:860px">
+    <form method="get" action="{% url 'core:search' %}" class="row g-2 mb-4" role="search">
+      <div class="col">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search the website…" aria-label="Search the website">
+        </div>
+      </div>
+      <div class="col-auto"><button class="btn btn-navy px-4" type="submit">Search</button></div>
+    </form>
+
+    {% if query %}
+      <p class="text-muted small">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }} for “<strong>{{ query }}</strong>”</p>
+      <div class="d-flex flex-column gap-3">
+        {% for kind, item in results %}
+          <div class="dash-card p-3 d-flex gap-3 align-items-start">
+            <span class="doc-icon"><i class="bi bi-{% if kind == 'Notices' %}megaphone{% elif kind == 'News' %}journal-text{% elif kind == 'Events' %}calendar-event{% elif kind == 'Documents' %}file-earmark-text{% else %}person{% endif %}"></i></span>
+            <div>
+              <span class="badge-soft mb-1 d-inline-block">{{ kind }}</span>
+              {% if kind == 'Notices' %}
+                <a href="{% url 'notices:detail' item.slug %}" class="fw-semibold d-block">{{ item.title }}</a>
+                <span class="small text-muted">{{ item.description|striptags|truncatewords:16 }}</span>
+              {% elif kind == 'News' %}
+                <a href="{% url 'news:detail' item.slug %}" class="fw-semibold d-block">{{ item.title }}</a>
+                <span class="small text-muted">{{ item.summary|default:item.content|striptags|truncatewords:16 }}</span>
+              {% elif kind == 'Events' %}
+                <a href="{% url 'events:detail' item.slug %}" class="fw-semibold d-block">{{ item.title }}</a>
+                <span class="small text-muted">{% if item.event_date %}{{ item.event_date|date:'M j, Y' }} — {% endif %}{{ item.description|striptags|truncatewords:14 }}</span>
+              {% elif kind == 'Documents' %}
+                <a href="{% url 'downloads:download' item.slug %}" class="fw-semibold d-block">{{ item.title }}</a>
+                <span class="small text-muted">{{ item.get_category_display }}</span>
+              {% else %}
+                <a href="{% url 'school:teacher_detail' item.slug %}" class="fw-semibold d-block">{{ item.name }}</a>
+                <span class="small text-muted">{{ item.designation }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <div class="dash-card p-5 text-center text-muted"><i class="bi bi-search display-5 d-block mb-2"></i>Nothing found for “{{ query }}”. Try different keywords.</div>
+        {% endfor %}
+      </div>
+      {% include "components/pagination.html" %}
+    {% else %}
+      <p class="text-muted text-center mt-4">Enter a keyword above to search the website.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

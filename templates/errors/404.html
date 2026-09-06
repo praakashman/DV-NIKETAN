@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — DV Niketan School{% endblock %}
+{% block content %}
+<section class="section section-alt text-center">
+  <div class="container" style="max-width:560px">
+    <p class="font-display" style="font-size:5.5rem;color:var(--dv-navy);margin-bottom:0">404</p>
+    <h1 class="h4 font-display" style="color:var(--dv-navy)">Page Not Found</h1>
+    <p class="text-muted">Sorry, we could not find the page you are looking for. It may have been moved or no longer exists.</p>
+    <div class="d-flex justify-content-center gap-3 mt-4">
+      <a href="/" class="btn btn-navy">Go to homepage</a>
+      <a href="{% url 'contact:contact' %}" class="btn btn-outline-navy">Contact us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
