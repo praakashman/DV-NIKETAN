@@ -10,12 +10,13 @@ Environment-based configuration:
 """
 from pathlib import Path
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env(
     DEBUG=(bool, False),
-    SECRET_KEY=(str, "insecure-dev-only-key-change-me"),
+    SECRET_KEY=(str, ""),
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     DATABASE_URL=(str, ""),
@@ -36,6 +37,11 @@ environ.Env.read_env(BASE_DIR / ".env")
 # ------------------------------------------------------------------
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured("SECRET_KEY must be configured when DEBUG is False.")
+    SECRET_KEY = "insecure-dev-only-key-change-me"
+
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 if DEBUG:
@@ -59,6 +65,10 @@ else:
             ]
         )
     )
+    if not ALLOWED_HOSTS:
+        raise ImproperlyConfigured(
+            "Set ALLOWED_HOSTS or ensure the VERCEL_URL environment variable is available."
+        )
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -123,17 +133,25 @@ import dj_database_url  # noqa: E402
 
 _DATABASE_URL = env("DATABASE_URL")
 _VALID_SCHEMES = ("postgres", "postgresql", "pgsql", "postgis")
-if _DATABASE_URL and _DATABASE_URL.split(":")[0] in _VALID_SCHEMES:
+if _DATABASE_URL:
+    if _DATABASE_URL.split(":", 1)[0].lower() not in _VALID_SCHEMES:
+        raise ImproperlyConfigured(
+            "DATABASE_URL must use a PostgreSQL URL; SQLite is supported only with DEBUG=True."
+        )
     DATABASES = {
         "default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)
     }
-else:
+elif DEBUG:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "Database" / "db.sqlite3",
         }
     }
+else:
+    raise ImproperlyConfigured(
+        "DATABASE_URL must be configured when DEBUG is False; production deployments require PostgreSQL."
+    )
 
 # ------------------------------------------------------------------
 # Authentication — Clerk (see apps/accounts/clerk.py)

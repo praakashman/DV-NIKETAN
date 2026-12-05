@@ -29,7 +29,7 @@ The website serves:
 - **Authentication:** Clerk (session JWT verified against Clerk JWKS); Django-session dev fallback when Clerk keys are absent
 - **Frontend:** Django Templates, HTML5, CSS3, JavaScript, Bootstrap 5.3 (vendored, no CDN dependency)
 - **Static/media:** WhiteNoise for static files; external object storage supported for media (`MEDIA_STORAGE_URL`)
-- **Deployment:** Gunicorn, Render (config included) or any WSGI host
+- **Deployment:** Gunicorn, Render (config included), Vercel, or another WSGI host
 
 ## 3. Architecture
 
@@ -132,6 +132,37 @@ admin access control, CSRF and error pages.
    set `CLERK_DOMAIN` accordingly.
 6. Attach external media storage (e.g. S3/Cloudinary through django-storages)
    and set `MEDIA_STORAGE_URL` so uploads survive redeploys.
+
+### Vercel
+
+Vercel detects this Django project from `manage.py` and `WSGI_APPLICATION`;
+no `vercel.json` or custom function entrypoint is required. Vercel runs
+`collectstatic` during the build and serves collected static files from its
+CDN.
+
+Configure these production environment variables in the Vercel project:
+
+- `SECRET_KEY`: a unique, random Django secret.
+- `DEBUG`: `False`.
+- `DATABASE_URL`: a reachable PostgreSQL connection URL. Do not rely on the
+  local SQLite fallback on Vercel; the SQLite database is git-ignored and
+  Vercel function filesystems are not persistent.
+- `ALLOWED_HOSTS`: comma-separated custom hostnames, if using a custom domain.
+  Vercel deployment hostnames are added automatically.
+- `CSRF_TRUSTED_ORIGINS`: full HTTPS origins for custom domains, for example
+  `https://school.example,https://www.school.example`. Vercel deployment
+  origins are added automatically.
+- `SECURE_SSL_REDIRECT`: `True`.
+
+Apply database migrations to the configured PostgreSQL database before
+serving traffic:
+
+```bash
+python manage.py migrate --noinput
+```
+
+Set `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, and `CLERK_DOMAIN` only when
+enabling Clerk authentication.
 
 Generic Gunicorn deployment on any host:
 
