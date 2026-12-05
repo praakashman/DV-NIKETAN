@@ -9,6 +9,8 @@ Environment-based configuration:
     site can be run without external services.
 """
 from pathlib import Path
+from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
+
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
@@ -139,15 +141,36 @@ import dj_database_url  # noqa: E402
 _DATABASE_URL = env("DATABASE_URL")
 _VALID_SCHEMES = ("postgres", "postgresql", "pgsql", "postgis")
 if _DATABASE_URL:
-    if _DATABASE_URL.split(":", 1)[0].lower() not in _VALID_SCHEMES:
+    try:
+        parsed_database_url = urlsplit(_DATABASE_URL)
+    except ValueError:
+        raise ImproperlyConfigured("DATABASE_URL is invalid.") from None
+    if parsed_database_url.scheme.lower() not in _VALID_SCHEMES:
         raise ImproperlyConfigured(
             "DATABASE_URL must use a PostgreSQL URL; SQLite is supported only with DEBUG=True."
         )
-    DATABASES = {
-        "default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)
-    }
-    if IS_VERCEL:
-        DATABASES["default"]["CONN_MAX_AGE"] = 0
+    try:
+        database_port = parsed_database_url.port
+    except ValueError:
+        raise ImproperlyConfigured("DATABASE_URL contains an invalid port.") from None
+
+    database_query = parse_qs(parsed_database_url.query, keep_blank_values=True)
+    pgbouncer_enabled = any(
+        value.lower() in {"1", "true", "yes"}
+        for value in database_query.pop("pgbouncer", [])
+    )
+    transaction_pooler = database_port == 6543 or pgbouncer_enabled
+    normalized_database_url = urlunsplit(
+        parsed_database_url._replace(query=urlencode(database_query, doseq=True))
+    )
+    database_config = dj_database_url.parse(
+        normalized_database_url,
+        conn_max_age=0 if IS_VERCEL else 600,
+        ssl_require=not DEBUG,
+    )
+    if transaction_pooler:
+        database_config.setdefault("OPTIONS", {})["prepare_threshold"] = None
+    DATABASES = {"default": database_config}
 elif DEBUG and not IS_VERCEL:
     DATABASES = {
         "default": {
@@ -197,9 +220,8 @@ STORAGES = {
         else "django.contrib.staticfiles.storage.StaticFilesStorage"
     },
 }
-# NOTE (production media): set MEDIA_STORAGE_URL to the public base URL of an
-# external object-storage bucket (e.g. S3/Cloudinary via django-storages) so
-# uploaded images/documents never depend on the ephemeral local filesystem.
+# MEDIA_STORAGE_URL is retained for compatibility but does not configure an
+# external storage backend; uploads currently use local FileSystemStorage.
 MEDIA_STORAGE_URL = env("MEDIA_STORAGE_URL")
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

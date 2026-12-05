@@ -56,7 +56,7 @@ class SchoolProfile(TimeStampedModel):
     @classmethod
     def get_active(cls):
         obj = cls.objects.filter(is_active=True).first()
-        return obj if obj else cls.objects.none()
+        return obj
 
 
 class SiteSettings(TimeStampedModel):

@@ -8,8 +8,10 @@ invented — placeholder tokens such as "+977-XXXXXXXXXX" and
 "info@example.com" are used so the administrator replaces them deliberately.
 
 Usage:  python manage.py seed_placeholders
+
+This command creates content only. Create administrator accounts separately
+with Django's interactive ``createsuperuser`` command.
 """
-from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from datetime import timedelta
@@ -34,7 +36,6 @@ from apps.school.models import (
     Staff,
     Teacher,
 )
-from apps.accounts.models import UserProfile
 
 PLACEHOLDER_PHONE = "+977-XXXXXXXXXX"
 PLACEHOLDER_EMAIL = "info@example.com"
@@ -42,10 +43,6 @@ PLACEHOLDER_EMAIL = "info@example.com"
 
 class Command(BaseCommand):
     help = "Seed editable placeholder content (idempotent — skips what already exists)."
-
-    def add_arguments(self, parser):
-        parser.add_argument("--admin-user", default="admin", help="Username for the Django admin account.")
-        parser.add_argument("--admin-password", default="ChangeMe#2025", help="Password for the Django admin account.")
 
     def handle(self, *args, **options):
         self.stdout.write("Seeding placeholder content…")
@@ -65,8 +62,6 @@ class Command(BaseCommand):
         self.gallery()
         self.documents()
         self.admission_content()
-        self.admin_user(options)
-        self.demo_profiles(options)
         self.stdout.write(self.style.SUCCESS("Seed complete. All content is editable in Django Admin."))
 
     def school_profile(self):
@@ -385,34 +380,3 @@ class Command(BaseCommand):
             for i, (q, a) in enumerate(faqs):
                 AdmissionFaq.objects.create(question=q, answer=a, order=i)
         self.stdout.write("  ✓ Admission content & FAQs")
-
-    def admin_user(self, options):
-        User = get_user_model()
-        if not User.objects.filter(username=options["admin_user"]).exists():
-            User.objects.create_superuser(options["admin_user"], "admin@example.com", options["admin_password"])
-            self.stdout.write(f"  ✓ Superuser '{options['admin_user']}' created")
-        else:
-            self.stdout.write("  • Superuser already exists")
-
-    def demo_profiles(self, options):
-        """Demo role profiles bound to local login users (development
-        convenience only — in production, roles are assigned via Admin after
-        a real Clerk sign-in)."""
-        User = get_user_model()
-        demo = [
-            ("student1", "Demo Student", UserProfile.ROLE_STUDENT),
-            ("teacher1", "Demo Teacher", UserProfile.ROLE_TEACHER),
-            ("staff1", "Demo Staff", UserProfile.ROLE_STAFF),
-            ("principal1", "Demo Principal", UserProfile.ROLE_PRINCIPAL),
-        ]
-        for username, full_name, role in demo:
-            if User.objects.filter(username=username).exists():
-                continue
-            first, last = full_name.split()[0], full_name.split()[-1]
-            user = User.objects.create_user(username=username, password="Demo#12345",
-                                            first_name=first, last_name=last, email=f"{username}@example.com")
-            user.is_staff = role == UserProfile.ROLE_PRINCIPAL
-            user.save()
-            UserProfile.objects.create(user=user, full_name=full_name,
-                                       email=f"{username}@example.com", role=role)
-        self.stdout.write("  ✓ Demo dashboard accounts: student1 / teacher1 / staff1 / principal1 (password Demo#12345)")

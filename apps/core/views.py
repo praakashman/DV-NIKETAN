@@ -94,12 +94,12 @@ def search(request):
 
 
 def error_403(request, exception=None):
-    return render(request, "errors/403.html", status=403)
+    return HttpResponse(render_to_string("errors/403.html", {"request": request}), status=403)
 
 
 def error_404(request, exception=None):
-    return render(request, "errors/404.html", status=404)
+    return HttpResponse(render_to_string("errors/404.html", {"request": request}), status=404)
 
 
 def error_500(request):
-    return HttpResponse(render_to_string("errors/500.html"), status=500)
+    return HttpResponse(render_to_string("errors/500.html", {"request": request}), status=500)

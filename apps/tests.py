@@ -7,12 +7,17 @@ validation, admission and contact workflows, and security checks
 (unauthorised dashboard access, CSRF, role escalation).
 """
 from datetime import date, timedelta
+from io import BytesIO, StringIO
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import OperationalError
 from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
+from PIL import Image
 
 from apps.accounts.models import UserProfile
 from apps.admissions.forms import AdmissionApplicationForm
@@ -87,6 +92,11 @@ class BaseDataTestCase(TestCase):
 
 
 class ModelTests(BaseDataTestCase):
+    def test_school_profile_get_active_returns_none_when_no_profile_is_active(self):
+        self.profile.is_active = False
+        self.profile.save(update_fields=["is_active"])
+        self.assertIsNone(SchoolProfile.get_active())
+
     def test_notice_is_public_only_when_published_and_dated(self):
         self.assertTrue(self.notice.is_public)
         self.draft_notice.is_published = True
@@ -139,10 +149,33 @@ class ValidatorTests(TestCase):
         ok = SimpleUploadedFile("file.pdf", b"%PDF-1.4", content_type="application/pdf")
         validate_document_file(ok)  # no exception
 
+    def test_document_extension_rejects_mismatched_content(self):
+        bad = SimpleUploadedFile("file.pdf", b"not a PDF", content_type="application/pdf")
+        with self.assertRaises(ValidationError):
+            validate_document_file(bad)
+
     def test_image_extension_whitelist(self):
         bad = SimpleUploadedFile("script.js", b"()", content_type="text/javascript")
         with self.assertRaises(ValidationError):
             validate_image_file(bad)
+
+    def test_image_extension_rejects_invalid_image_content(self):
+        bad = SimpleUploadedFile("image.jpg", b"not an image", content_type="image/jpeg")
+        with self.assertRaises(ValidationError):
+            validate_image_file(bad)
+
+    def test_valid_image_content_is_accepted(self):
+        image_buffer = BytesIO()
+        Image.new("RGB", (1, 1)).save(image_buffer, format="PNG")
+        upload = SimpleUploadedFile("image.png", image_buffer.getvalue(), content_type="image/png")
+        validate_image_file(upload)
+
+    def test_image_extension_must_match_image_format(self):
+        image_buffer = BytesIO()
+        Image.new("RGB", (1, 1)).save(image_buffer, format="PNG")
+        upload = SimpleUploadedFile("image.jpg", image_buffer.getvalue(), content_type="image/jpeg")
+        with self.assertRaises(ValidationError):
+            validate_image_file(upload)
 
 
 class PublicPageTests(BaseDataTestCase):
@@ -196,10 +229,17 @@ class PublicPageTests(BaseDataTestCase):
         self.assertContains(resp, "lightbox")
 
     def test_downloads_list_and_download(self):
-        resp = self.client.get(reverse("downloads:list"))
-        self.assertContains(resp, "Test Document")
-        resp = self.client.get(reverse("downloads:download", args=["test-document"]))
-        self.assertEqual(resp.status_code, 200)
+        with TemporaryDirectory() as media_root, override_settings(MEDIA_ROOT=media_root):
+            self.document.file.save(
+                "sample-admission-form.pdf",
+                SimpleUploadedFile("sample-admission-form.pdf", b"test document"),
+                save=True,
+            )
+            resp = self.client.get(reverse("downloads:list"))
+            self.assertContains(resp, "Test Document")
+            resp = self.client.get(reverse("downloads:download", args=["test-document"]))
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(b"".join(resp.streaming_content), b"test document")
 
     def test_admission_pages(self):
         self.assertEqual(self.client.get(reverse("admissions:info")).status_code, 200)
@@ -416,3 +456,9 @@ class ErrorPageTests(TestCase):
 
         self.assertEqual(response.status_code, 500)
         get_active.assert_not_called()
+
+
+class PlaceholderSeedCommandTests(TestCase):
+    def test_seed_command_does_not_create_default_accounts(self):
+        call_command("seed_placeholders", stdout=StringIO())
+        self.assertFalse(get_user_model().objects.exists())

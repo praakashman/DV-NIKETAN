@@ -3,7 +3,7 @@
 # Birendranagar, Surkhet, Nepal
 # =============================================================================
 #
-# A production-ready, dynamic school website built with Django 6, Django REST
+# A production-ready, dynamic school website built with Django 5.1.5, Django REST
 # Framework, PostgreSQL and Clerk authentication. All public content is managed
 # through Django Admin — the school updates the site without touching code.
 #
@@ -24,12 +24,15 @@ The website serves:
 
 ## 2. Technology Stack
 
-- **Backend:** Python 3.12, Django 6.1, Django REST Framework
+- **Backend:** Python 3.12, Django 5.1.5, Django REST Framework
 - **Database:** PostgreSQL (via `DATABASE_URL`); SQLite fallback for local development only
 - **Authentication:** Clerk (session JWT verified against Clerk JWKS); Django-session dev fallback when Clerk keys are absent
 - **Frontend:** Django Templates, HTML5, CSS3, JavaScript, Bootstrap 5.3 (vendored, no CDN dependency)
-- **Static/media:** WhiteNoise for static files; external object storage supported for media (`MEDIA_STORAGE_URL`)
+- **Static/media:** WhiteNoise for static files; uploads currently use local filesystem storage and need external storage for persistence on Vercel
 - **Deployment:** Gunicorn, Render (config included), Vercel, or another WSGI host
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Python 3.12 setup, Supabase PostgreSQL,
+Vercel environment variables, migrations, and the current media-storage limitation.
 
 ## 3. Architecture
 
@@ -78,14 +81,24 @@ dvniketan/
 ## 5. Local Setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python3.12 -m venv .venv312
+source .venv312/bin/activate
+python --version                # must report Python 3.12.x
+python -m ensurepip --upgrade   # bootstraps pip if the venv was created without it
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 
-cp .env.example .env            # fill values (or leave DATABASE_URL empty for SQLite)
+cp .env.example .env
+# Generate a key, then manually put it in .env (do not overwrite existing keys):
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 python manage.py migrate
-python manage.py seed_placeholders --admin-user admin --admin-password 'YourPassword'
+python manage.py createsuperuser
 python manage.py runserver
 ```
+
+`DEBUG=True` and an empty `DATABASE_URL` use local SQLite at
+`Database/db.sqlite3`. To add editable placeholder website content, run
+`python manage.py seed_placeholders` after creating the administrator.
 
 Visit:
 
@@ -95,12 +108,9 @@ Visit:
 | `http://127.0.0.1:8000/django-admin/` | Django Admin CMS |
 | `http://127.0.0.1:8000/login/` | Sign-in page |
 
-Seeded demo accounts (development convenience only):
-
-| Account | Password | Role |
-|---------|----------|------|
-| `admin` | value passed to the seed command | Django superuser |
-| `student1` / `teacher1` / `staff1` / `principal1` | `Demo#12345` | dashboard demo roles |
+`seed_placeholders` creates website content only; it never creates users or
+passwords. Create administrator accounts with Django's interactive
+`createsuperuser` command, and assign dashboard roles in Django Admin.
 
 > In production with Clerk configured, `/login/` mounts the Clerk sign-in
 > component instead. New Clerk users become `pending` until an admin assigns
@@ -112,7 +122,7 @@ Seeded demo accounts (development convenience only):
 python manage.py test apps
 ```
 
-47 tests cover models, publishing logic, forms, public pages, search,
+54 tests cover models, publishing logic, forms, public pages, search,
 pagination, dashboards and permissions, API endpoints (including protected
 routes returning 401), upload validation, admission + contact workflows,
 admin access control, CSRF and error pages.
@@ -130,8 +140,10 @@ admin access control, CSRF and error pages.
 4. Or commit `render.yaml` and use a Render Blueprint for one-click provisioning.
 5. Configure Clerk: add the production domain to your Clerk application and
    set `CLERK_DOMAIN` accordingly.
-6. Attach external media storage (e.g. S3/Cloudinary through django-storages)
-   and set `MEDIA_STORAGE_URL` so uploads survive redeploys.
+6. The project currently uses local filesystem storage for uploads; those
+   files will not persist across Vercel deployments. Implement and configure
+   external storage before relying on production uploads. `MEDIA_STORAGE_URL`
+   alone does not configure a storage backend.
 
 ### Vercel
 
