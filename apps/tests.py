@@ -7,9 +7,11 @@ validation, admission and contact workflows, and security checks
 (unauthorised dashboard access, CSRF, role escalation).
 """
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, TestCase, override_settings
+from django.db import OperationalError
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.models import UserProfile
@@ -18,7 +20,7 @@ from apps.admissions.models import AdmissionApplication, AdmissionFaq, Admission
 from apps.contact.forms import ContactForm
 from apps.contact.models import ContactMessage
 from apps.core.validators import validate_document_file, validate_image_file
-from apps.core.views import search
+from apps.core.views import error_500, search
 from apps.downloads.models import Document
 from apps.events.models import Event
 from apps.gallery.models import GalleryAlbum, GalleryImage
@@ -402,3 +404,15 @@ class ErrorPageTests(TestCase):
     def test_404_page(self):
         resp = self.client.get("/this-page-does-not-exist/")
         self.assertEqual(resp.status_code, 404)
+
+    def test_500_page_does_not_query_database_context(self):
+        request = RequestFactory().get("/")
+        with patch.object(
+            SchoolProfile,
+            "get_active",
+            side_effect=OperationalError("Database unavailable"),
+        ) as get_active:
+            response = error_500(request)
+
+        self.assertEqual(response.status_code, 500)
+        get_active.assert_not_called()

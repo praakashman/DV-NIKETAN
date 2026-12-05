@@ -20,6 +20,7 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     DATABASE_URL=(str, ""),
+    VERCEL=(bool, False),
     VERCEL_URL=(str, ""),
     VERCEL_BRANCH_URL=(str, ""),
     VERCEL_PROJECT_PRODUCTION_URL=(str, ""),
@@ -37,6 +38,10 @@ environ.Env.read_env(BASE_DIR / ".env")
 # ------------------------------------------------------------------
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
+IS_VERCEL = env("VERCEL") or bool(env("VERCEL_URL"))
+if IS_VERCEL and DEBUG:
+    raise ImproperlyConfigured("DEBUG must be False on Vercel.")
+
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured("SECRET_KEY must be configured when DEBUG is False.")
@@ -127,7 +132,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # ------------------------------------------------------------------
-# Database — PostgreSQL via DATABASE_URL (SQLite only as a local fallback)
+# Database — PostgreSQL via DATABASE_URL; SQLite is local-development only.
 # ------------------------------------------------------------------
 import dj_database_url  # noqa: E402
 
@@ -141,7 +146,9 @@ if _DATABASE_URL:
     DATABASES = {
         "default": dj_database_url.parse(_DATABASE_URL, conn_max_age=600, ssl_require=not DEBUG)
     }
-elif DEBUG:
+    if IS_VERCEL:
+        DATABASES["default"]["CONN_MAX_AGE"] = 0
+elif DEBUG and not IS_VERCEL:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
