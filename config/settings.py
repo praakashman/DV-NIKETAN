@@ -19,6 +19,9 @@ env = environ.Env(
     ALLOWED_HOSTS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     DATABASE_URL=(str, ""),
+    VERCEL_URL=(str, ""),
+    VERCEL_BRANCH_URL=(str, ""),
+    VERCEL_PROJECT_PRODUCTION_URL=(str, ""),
     CLERK_PUBLISHABLE_KEY=(str, ""),
     CLERK_SECRET_KEY=(str, ""),
     CLERK_DOMAIN=(str, ""),
@@ -33,8 +36,29 @@ environ.Env.read_env(BASE_DIR / ".env")
 # ------------------------------------------------------------------
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS") or ["*"] if DEBUG else env("ALLOWED_HOSTS")
+ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
+if DEBUG:
+    ALLOWED_HOSTS = ALLOWED_HOSTS or ["*"]
+else:
+    VERCEL_HOSTS = [
+        host
+        for host in (
+            env("VERCEL_URL"),
+            env("VERCEL_BRANCH_URL"),
+            env("VERCEL_PROJECT_PRODUCTION_URL"),
+        )
+        if host
+    ]
+    ALLOWED_HOSTS = list(dict.fromkeys([*ALLOWED_HOSTS, *VERCEL_HOSTS]))
+    CSRF_TRUSTED_ORIGINS = list(
+        dict.fromkeys(
+            [
+                *CSRF_TRUSTED_ORIGINS,
+                *(f"https://{host}" for host in VERCEL_HOSTS),
+            ]
+        )
+    )
 
 INSTALLED_APPS = [
     "django.contrib.admin",
