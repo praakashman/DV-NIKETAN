@@ -14,7 +14,7 @@
   <meta property="og:image" content="{% block og_image %}{% if site_settings.og_image %}{{ site_settings.og_image.url }}{% elif school.cover_image %}{{ school.cover_image.url }}{% else %}{% static 'images/hero.jpg' %}{% endif %}{% endblock %}">
   <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
   <link rel="stylesheet" href="{% static 'vendor/css/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'vendor/css/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% if site_settings.admission_open %}<meta name="robots" content="index, follow">{% endif %}
   {% block extra_head %}{% endblock %}
