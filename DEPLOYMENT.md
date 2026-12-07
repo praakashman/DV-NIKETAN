@@ -208,6 +208,10 @@ above before testing database-backed pages.
 
 ## Troubleshooting
 
+- **Diagnosing a generic HTTP 500:** Vercel's runtime logs include a sanitized
+  Django exception record with the route pattern, exception class, and stack
+  frame names/line numbers. It intentionally excludes exception text and the
+  raw request path; share that log record when asking for diagnosis.
 - **`SECRET_KEY must be configured when DEBUG is False`:** add a newly
   generated `SECRET_KEY` in Vercel Project Settings → Environment Variables
   for the deployment's environment, then redeploy. Do not put the key in

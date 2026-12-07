@@ -458,6 +458,29 @@ class ErrorPageTests(TestCase):
         get_active.assert_not_called()
 
 
+class SafeExceptionLoggingTests(TestCase):
+    def test_request_exception_log_omits_exception_message_and_request_path(self):
+        from types import SimpleNamespace
+
+        from django.core.signals import got_request_exception
+
+        request = SimpleNamespace(
+            resolver_match=SimpleNamespace(route="contact/"),
+            path="/contact/private-value/",
+        )
+        with self.assertLogs("apps.core.error_logging", level="ERROR") as captured:
+            try:
+                raise RuntimeError("sensitive exception detail")
+            except RuntimeError:
+                got_request_exception.send(sender=None, request=request)
+
+        output = "\n".join(captured.output)
+        self.assertIn("route=contact/", output)
+        self.assertIn("exception_type=RuntimeError", output)
+        self.assertNotIn("sensitive exception detail", output)
+        self.assertNotIn("private-value", output)
+
+
 class PlaceholderSeedCommandTests(TestCase):
     def test_seed_command_does_not_create_default_accounts(self):
         call_command("seed_placeholders", stdout=StringIO())
