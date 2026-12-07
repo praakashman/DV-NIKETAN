@@ -46,7 +46,11 @@ if IS_VERCEL and DEBUG:
 
 if not SECRET_KEY:
     if not DEBUG:
-        raise ImproperlyConfigured("SECRET_KEY must be configured when DEBUG is False.")
+        raise ImproperlyConfigured(
+            "SECRET_KEY is required when DEBUG is False. Set the SECRET_KEY "
+            "environment variable in the deployment platform; for Vercel, "
+            "configure it in Project Settings > Environment Variables."
+        )
     SECRET_KEY = "insecure-dev-only-key-change-me"
 
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")

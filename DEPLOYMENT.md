@@ -1,6 +1,6 @@
 # DV-NIKETAN deployment guide
 
-This project uses Python 3.12 and Django 5.1.5. Local development uses SQLite;
+This project uses Python 3.12 and Django 5.2 LTS. Local development uses SQLite;
 Vercel production must use Supabase PostgreSQL through `DATABASE_URL`.
 
 ## Local setup (macOS)
@@ -82,24 +82,46 @@ than using SQLite if production has no PostgreSQL URL.
 There is no `vercel.json` in this repository. Vercel's Django auto-detection
 uses `manage.py` and `config.wsgi.application`; no custom routing/build override
 is needed for the current layout. `.python-version` pins the deployment target
-to Python 3.12. WhiteNoise uses Django's compressed manifest storage when
-`DEBUG=False`, and Vercel's Django build collects static files.
+to Python 3.12. `config.wsgi.application` is the production WSGI entry point.
+Vercel detects the Django project, runs `collectstatic`, and serves files under
+`STATIC_URL` from its CDN. WhiteNoise's compressed manifest storage remains
+enabled for production-compatible local serving and `vercel dev`.
 
-In **Vercel → Project → Settings → Environment Variables**, set the following
-for Production and Preview:
+### Required Vercel environment variables
+
+The reported `SECRET_KEY must be configured when DEBUG is False` error means
+the deployment does not have a `SECRET_KEY` value available. The application
+intentionally refuses to start without it; it must not be added to source code
+or replaced with an automatically generated key at runtime.
+
+Generate a strong key locally. This command prints a value; add it directly to
+Vercel and do not commit it or paste it into logs:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+In **Vercel → Project → Settings → Environment Variables**, add the following
+for both **Production and Preview** (and Development if using `vercel dev`):
 
 | Variable | Value |
 | --- | --- |
 | `DEBUG` | `False` |
-| `SECRET_KEY` | A newly generated, private Django secret |
-| `DATABASE_URL` | PostgreSQL URI copied from the intended Supabase project |
-| `ALLOWED_HOSTS` | Optional comma-separated custom hostnames without schemes; Vercel runtime hostnames are added automatically |
-| `CSRF_TRUSTED_ORIGINS` | Optional comma-separated full origins, e.g. `https://school.example.com`, for custom domains |
+| `SECRET_KEY` | The newly generated private Django secret |
+| `DATABASE_URL` | PostgreSQL connection URI copied from the intended Supabase project |
+| `SECURE_SSL_REDIRECT` | `True` |
 
-Set custom domains in both `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` as
-appropriate. Vercel supplies deployment hostname variables such as
-`VERCEL_URL`; do not set them manually. `DEBUG=True` on Vercel and a missing
-`DATABASE_URL` are rejected at startup.
+Vercel supplies `VERCEL_URL` and related deployment hostnames automatically;
+the settings add these to `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. Do not
+set those Vercel-owned variables manually. For a custom domain, optionally set
+`ALLOWED_HOSTS` to comma-separated hostnames without schemes (for example
+`school.example.com,www.school.example.com`) and
+`CSRF_TRUSTED_ORIGINS` to comma-separated full origins (for example
+`https://school.example.com,https://www.school.example.com`).
+
+After saving or changing variables, redeploy so the deployment build and
+runtime receive them. `DEBUG=True` on Vercel and a missing production
+`DATABASE_URL` are rejected at startup; production never falls back to SQLite.
 
 Optional application settings:
 
@@ -148,9 +170,11 @@ database. Do not use the example database URL for migrations.
 
 Uploaded media currently uses Django `FileSystemStorage` under `media/`.
 Vercel's filesystem is ephemeral, so uploaded images/documents will not be
-durable across deployments. Configure and test a real external object-storage
-backend (for example an S3-compatible service) before relying on production
-uploads. No storage credentials or backend are supplied by this repository.
+durable across deployments. Before relying on CMS uploads, configure and test
+persistent object storage. Supabase Storage through its S3-compatible API with
+`django-storages` is a suitable option; this repository does not currently
+configure that backend or supply its credentials. `MEDIA_STORAGE_URL` alone
+does not enable persistent storage.
 
 ## Checks and deployment
 
@@ -184,6 +208,10 @@ above before testing database-backed pages.
 
 ## Troubleshooting
 
+- **`SECRET_KEY must be configured when DEBUG is False`:** add a newly
+  generated `SECRET_KEY` in Vercel Project Settings → Environment Variables
+  for the deployment's environment, then redeploy. Do not put the key in
+  `vercel.json`, `.env.example`, or committed source.
 - **SQLite `unable to open database file` on Vercel:** verify the latest commit
   is deployed and `DATABASE_URL` is set in the active Vercel environment. The
   current settings refuse SQLite on Vercel.

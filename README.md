@@ -3,7 +3,7 @@
 # Birendranagar, Surkhet, Nepal
 # =============================================================================
 #
-# A production-ready, dynamic school website built with Django 5.1.5, Django REST
+# A production-ready, dynamic school website built with Django 5.2 LTS, Django REST
 # Framework, PostgreSQL and Clerk authentication. All public content is managed
 # through Django Admin — the school updates the site without touching code.
 #
@@ -24,7 +24,7 @@ The website serves:
 
 ## 2. Technology Stack
 
-- **Backend:** Python 3.12, Django 5.1.5, Django REST Framework
+- **Backend:** Python 3.12, Django 5.2 LTS, Django REST Framework
 - **Database:** PostgreSQL (via `DATABASE_URL`); SQLite fallback for local development only
 - **Authentication:** Clerk (session JWT verified against Clerk JWKS); Django-session dev fallback when Clerk keys are absent
 - **Frontend:** Django Templates, HTML5, CSS3, JavaScript, Bootstrap 5.3 (vendored, no CDN dependency)
