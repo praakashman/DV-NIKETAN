@@ -1,8 +1,7 @@
 """Public academics pages."""
 from django.views.generic import TemplateView
 
-from .models import Program, SchoolClass, Subject
-from apps.school.models import Department
+from .data import ACADEMIC_PROGRAMS, ACADEMIC_STAGES, CLASS_DIRECTORY, SUBJECT_FILTERS, SUBJECT_GROUPS
 
 
 class AcademicsView(TemplateView):
@@ -10,7 +9,7 @@ class AcademicsView(TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["programs"] = Program.objects.filter(is_active=True).prefetch_related("classes", "subjects")
+        ctx["stages"] = ACADEMIC_STAGES
         return ctx
 
 
@@ -19,7 +18,7 @@ class ProgramListView(TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["programs"] = Program.objects.filter(is_active=True).prefetch_related("classes", "subjects")
+        ctx["programs"] = ACADEMIC_PROGRAMS
         return ctx
 
 
@@ -28,9 +27,7 @@ class ClassListView(TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        programs = Program.objects.filter(is_active=True).prefetch_related("classes")
-        ctx["programs"] = programs
-        ctx["standalone_classes"] = SchoolClass.objects.filter(is_active=True, program__isnull=True)
+        ctx["classes"] = CLASS_DIRECTORY
         return ctx
 
 
@@ -39,9 +36,6 @@ class SubjectListView(TemplateView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["programs"] = Program.objects.filter(is_active=True).prefetch_related(
-            "subjects"
-        )
-        ctx["subjects"] = Subject.objects.filter(is_active=True).select_related("program", "department")
-        ctx["departments"] = Department.objects.filter(is_active=True)
+        ctx["subject_groups"] = SUBJECT_GROUPS
+        ctx["subject_filters"] = SUBJECT_FILTERS
         return ctx

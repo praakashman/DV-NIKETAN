@@ -1,29 +1,56 @@
 {% extends "base.html" %}
 {% block title %}Academics — DV Niketan School{% endblock %}
+{% block meta_description %}Explore learning from Pre-Nursery to Class 12 at DV Niketan School in Birendranagar, Surkhet: programs, classes and subjects.{% endblock %}
 {% block content %}
-{% include "components/page_header.html" with page_title="Academics" page_subtitle="Programs, classes and subjects designed for holistic learning." %}
+{% include "components/page_header.html" with page_title="Academics" page_subtitle="A connected learning journey from a child's first classroom experiences to +2 study in Birendranagar, Surkhet." %}
 <section class="section section-alt">
   <div class="container">
-    <div class="row g-4 mb-5">
-      <div class="col-md-4"><a href="{% url 'academics:programs' %}" class="dash-card p-4 d-flex align-items-center gap-3 h-100 text-decoration-none"><span class="feature-ico mb-0"><i class="bi bi-journal-bookmark"></i></span><div><strong style="color:var(--dv-navy)">Programs</strong><br><span class="small text-muted">Academic streams offered</span></div></a></div>
-      <div class="col-md-4"><a href="{% url 'academics:classes' %}" class="dash-card p-4 d-flex align-items-center gap-3 h-100 text-decoration-none"><span class="feature-ico mb-0"><i class="bi bi-grid-3x3-gap"></i></span><div><strong style="color:var(--dv-navy)">Classes</strong><br><span class="small text-muted">From early years to secondary</span></div></a></div>
-      <div class="col-md-4"><a href="{% url 'academics:subjects' %}" class="dash-card p-4 d-flex align-items-center gap-3 h-100 text-decoration-none"><span class="feature-ico mb-0"><i class="bi bi-book"></i></span><div><strong style="color:var(--dv-navy)">Subjects</strong><br><span class="small text-muted">Curriculum areas taught</span></div></a></div>
-    </div>
-    <h2 class="h4 font-display mb-4" style="color:var(--dv-navy)">Our Programs at a Glance</h2>
-    <div class="row g-4">
-      {% for program in programs %}
-        <div class="col-md-6">
-          <div class="card h-100">
-            {% if program.image %}<img src="{{ program.image.url }}" class="card-img-top" alt="Illustration of {{ program.name }}" style="aspect-ratio:16/9;object-fit:cover;" loading="lazy">{% endif %}
-            <div class="card-body">
-              <h3 class="h6 card-title">{{ program.name }}</h3>
-              <p class="card-text small text-muted">{{ program.description|truncatewords:26 }}</p>
-            </div>
-          </div>
+    <div class="row align-items-center g-4 mb-5">
+      <div class="col-lg-8">
+        <span class="section-eyebrow">Learning with purpose</span>
+        <h2 class="section-title">Curiosity, strong foundations and confident next steps</h2>
+        <p class="text-muted mb-0">At DV Niketan School, learning grows with each student. We begin with play, care and discovery in the early years; build literacy, numeracy and broad understanding through basic education; and guide learners toward focused SEE preparation and +2 pathways. Across Pre-Nursery to Class 12, we value active participation, steady progress, practical learning and respect for our community in Surkhet.</p>
+      </div>
+      <div class="col-lg-4">
+        <div class="academic-note p-4">
+          <span class="feature-ico"><i class="bi bi-compass"></i></span>
+          <h2 class="h5 font-display">Every stage has a next step</h2>
+          <p class="small text-muted mb-0">Explore the learning stages, compare class pathways and browse subject areas before contacting our admissions team.</p>
         </div>
-      {% empty %}
-        <div class="col-12"><p class="text-muted text-center">Programs will appear here once published.</p></div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-5" aria-label="Academics quick links">
+      <a href="{% url 'academics:programs' %}" class="btn btn-outline-navy"><i class="bi bi-journal-bookmark me-2"></i>Programs</a>
+      <a href="{% url 'academics:classes' %}" class="btn btn-outline-navy"><i class="bi bi-grid-3x3-gap me-2"></i>Classes</a>
+      <a href="{% url 'academics:subjects' %}" class="btn btn-outline-navy"><i class="bi bi-book me-2"></i>Subjects</a>
+      <a href="{% url 'admissions:apply' %}" class="btn btn-gold"><i class="bi bi-pencil-square me-2"></i>Apply for Admission</a>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+      <div><span class="section-eyebrow">Pre-Nursery to Class 12</span><h2 class="section-title mb-0">Learning at every stage</h2></div>
+      <a href="{% url 'academics:classes' %}" class="read-more">Browse all classes <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for stage in stages %}
+        <div class="col-md-6 col-xl-4">
+          <article class="academic-stage-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+              <span class="feature-ico mb-0"><i class="bi {{ stage.icon }}"></i></span>
+              <span class="badge-soft">{{ stage.levels }}</span>
+            </div>
+            <h3 class="h5 font-display">{{ stage.name }}</h3>
+            <p class="text-muted small mb-3">{{ stage.summary }}</p>
+            <a href="{% url 'academics:classes' %}#{{ stage.category }}" class="read-more">Explore this stage <i class="bi bi-arrow-right"></i></a>
+          </article>
+        </div>
       {% endfor %}
+    </div>
+    <div class="cta-band mt-5">
+      <div class="position-relative d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div><span class="section-eyebrow text-warning">Plan the next step</span><h2 class="h3 font-display mb-2">Find the right starting point for your learner</h2><p class="mb-0 text-white-50">Talk with the school about class placement, subject pathways and admissions.</p></div>
+        <a href="{% url 'admissions:apply' %}" class="btn btn-gold btn-lg flex-shrink-0">Apply for Admission <i class="bi bi-arrow-right ms-2"></i></a>
+      </div>
     </div>
   </div>
 </section>

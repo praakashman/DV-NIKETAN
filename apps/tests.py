@@ -196,6 +196,31 @@ class PublicPageTests(BaseDataTestCase):
             resp = self.client.get(reverse(url))
             self.assertEqual(resp.status_code, 200, url)
 
+    def test_academics_pages_have_default_curriculum_without_database_entries(self):
+        response_expectations = {
+            "academics:academics": ["Pre-Nursery – UKG", "Higher Secondary / +2", "Apply for Admission"],
+            "academics:programs": [
+                "Early Childhood / Montessori Program",
+                "Secondary Education Examination (SEE) Preparation Program",
+                "NEB +2 Science",
+            ],
+            "academics:classes": ["Pre-Nursery", "Class 10", "Class 12", "Humanities / Education"],
+            "academics:subjects": [
+                "Pre-Primary Activities",
+                "SEE Compulsory",
+                "Optional Subjects",
+                "+2 Management Subjects",
+            ],
+        }
+        for url, expected_content in response_expectations.items():
+            response = self.client.get(reverse(url))
+            self.assertEqual(response.status_code, 200, url)
+            for content in expected_content:
+                self.assertContains(response, content, msg_prefix=url)
+            self.assertNotContains(response, "Programs will appear here once published.", msg_prefix=url)
+            if url == "academics:classes":
+                self.assertEqual(len(response.context["classes"]), 20)
+
     def test_notice_list_excludes_drafts(self):
         resp = self.client.get(reverse("notices:list"))
         self.assertContains(resp, "Test Notice")

@@ -1,37 +1,87 @@
 {% extends "base.html" %}
 {% block title %}Subjects — DV Niketan School{% endblock %}
+{% block meta_description %}Browse subject areas for Pre-Primary, Primary, Middle, SEE and +2 Science, Management and Humanities/Education at DV Niketan School.{% endblock %}
 {% block content %}
-{% include "components/page_header.html" with page_title="Subjects" page_subtitle="Curriculum areas offered across our programs." %}
+{% include "components/page_header.html" with page_title="Subjects" page_subtitle="Explore subject areas and learning activities from Pre-Nursery through Class 12." %}
 <section class="section section-alt">
   <div class="container">
-    {% for program in programs %}
-      {% if program.subjects.all %}
-        <h2 class="h5 font-display mb-3" style="color:var(--dv-navy)">{{ program.name }}</h2>
-        <div class="row g-3 mb-4">
-          {% for subject in program.subjects.all %}
-            <div class="col-md-6 col-lg-4">
-              <div class="dash-card p-3 h-100">
-                <div class="d-flex gap-3 align-items-center">
-                  <span class="doc-icon"><i class="bi bi-book"></i></span>
-                  <div>
-                    <strong class="d-block">{{ subject.name }}</strong>
-                    {% if subject.code %}<span class="small text-muted">Code: {{ subject.code }}</span>{% endif %}
-                  </div>
-                </div>
-              </div>
+    <div class="row align-items-end g-3 mb-4">
+      <div class="col-lg-7"><span class="section-eyebrow">Subject directory</span><h2 class="section-title">Browse by learning stage or subject</h2><p class="section-sub mb-0">This overview describes common learning areas and illustrative subject choices. Optional and +2 combinations depend on current school offerings and applicable NEB provisions; please confirm with the school.</p></div>
+      <div class="col-lg-5">
+        <label for="subject-search" class="form-label">Search subjects</label>
+        <div class="search-input-wrap"><i class="bi bi-search" aria-hidden="true"></i><input id="subject-search" class="form-control" type="search" placeholder="Try “Mathematics” or “Biology”" autocomplete="off"></div>
+      </div>
+    </div>
+    <div class="academic-filter-bar mb-4" role="group" aria-label="Filter subjects by level">
+      {% for filter in subject_filters %}
+        <button class="btn btn-sm {% if forloop.first %}btn-navy active{% else %}btn-outline-navy{% endif %}" type="button" data-filter="{{ filter.value }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ filter.label }}</button>
+      {% endfor %}
+    </div>
+    <p class="small text-muted" id="subject-result-count" aria-live="polite">Showing {{ subject_groups|length }} subject groups</p>
+    <div class="row g-4" id="subject-directory">
+      {% for group in subject_groups %}
+        <div class="col-md-6 col-xl-4 subject-result" data-category="{{ group.category }}" data-search="{{ group.name }} {{ group.levels }} {{ group.description }}{% for subject in group.subjects %} {{ subject.name }} {{ subject.kind }}{% endfor %}">
+          <section class="academic-subject-group h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+              <div><span class="section-eyebrow">{{ group.levels }}</span><h2 class="h5 font-display mb-1">{{ group.name }}</h2></div>
+              <span class="doc-icon"><i class="bi bi-journal-bookmark"></i></span>
             </div>
-          {% endfor %}
+            <p class="small text-muted">{{ group.description }}</p>
+            <ul class="academic-subject-list list-unstyled mb-0">
+              {% for subject in group.subjects %}
+                <li class="d-flex justify-content-between align-items-start gap-2 py-2">
+                  <span><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ subject.name }}</span>
+                  <span class="academic-kind">{{ subject.kind }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
         </div>
-      {% endif %}
-    {% endfor %}
-    {% for subject in subjects %}
-      {% if not subject.program %}
-        <div class="dash-card p-3 d-inline-flex gap-3 align-items-center me-2 mb-2">
-          <span class="doc-icon"><i class="bi bi-book"></i></span>
-          <strong>{{ subject.name }}</strong>
-        </div>
-      {% endif %}
-    {% endfor %}
+      {% endfor %}
+    </div>
+    <p class="academic-no-results text-muted text-center py-5 d-none" id="subject-no-results">No subject groups match that search. Try another subject or level.</p>
+    <div class="academic-note p-4 mt-5">
+      <div class="d-flex align-items-start gap-3"><span class="feature-ico mb-0"><i class="bi bi-info-circle"></i></span><div><h2 class="h6 font-display">Need the current subject combination?</h2><p class="small text-muted mb-2">Subject options may be updated to reflect current school offerings and NEB requirements. The admissions team can help you confirm a particular class or +2 stream.</p><a href="{% url 'admissions:apply' %}" class="read-more">Ask the school <i class="bi bi-arrow-right"></i></a></div></div>
+    </div>
   </div>
 </section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  (() => {
+    const cards = [...document.querySelectorAll(".subject-result")];
+    const search = document.getElementById("subject-search");
+    const buttons = [...document.querySelectorAll("[data-filter]")];
+    const count = document.getElementById("subject-result-count");
+    const empty = document.getElementById("subject-no-results");
+    let activeFilter = "all";
+
+    function updateSubjects() {
+      const query = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesFilter = activeFilter === "all" || card.dataset.category === activeFilter;
+        const matchesSearch = card.dataset.search.toLocaleLowerCase().includes(query);
+        const show = matchesFilter && matchesSearch;
+        card.classList.toggle("d-none", !show);
+        if (show) visible += 1;
+      });
+      count.textContent = `Showing ${visible} subject group${visible === 1 ? "" : "s"}`;
+      empty.classList.toggle("d-none", visible > 0);
+    }
+
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      buttons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("btn-navy", selected);
+        item.classList.toggle("active", selected);
+        item.classList.toggle("btn-outline-navy", !selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      updateSubjects();
+    }));
+    search.addEventListener("input", updateSubjects);
+  })();
+</script>
 {% endblock %}

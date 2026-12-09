@@ -1,34 +1,83 @@
 {% extends "base.html" %}
 {% block title %}Classes — DV Niketan School{% endblock %}
+{% block meta_description %}Browse every class from Pre-Nursery to Class 12 at DV Niketan School in Birendranagar, Surkhet.{% endblock %}
 {% block content %}
-{% include "components/page_header.html" with page_title="Classes" page_subtitle="Class levels across our academic programs." %}
+{% include "components/page_header.html" with page_title="Classes" page_subtitle="Find the right learning stage, from the early years to Class 12 streams." %}
 <section class="section section-alt">
   <div class="container">
-    {% for program in programs %}
-      {% if program.classes.all %}
-        <h2 class="h5 font-display mb-3" style="color:var(--dv-navy)">{{ program.name }}</h2>
-        <div class="row g-3 mb-4">
-          {% for class in program.classes.all %}
-            <div class="col-6 col-md-4 col-lg-3">
-              <div class="dash-card p-3 text-center h-100">
-                <span class="feature-ico mb-2" style="width:44px;height:44px;font-size:1.1rem"><i class="bi bi-grid-3x3-gap"></i></span>
-                <strong class="d-block">{{ class.name }}</strong>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endfor %}
-    {% if standalone_classes %}
-      <h2 class="h5 font-display mb-3" style="color:var(--dv-navy)">Other Classes</h2>
-      <div class="row g-3">
-        {% for class in standalone_classes %}
-          <div class="col-6 col-md-4 col-lg-3">
-            <div class="dash-card p-3 text-center"><strong>{{ class.name }}</strong></div>
-          </div>
-        {% endfor %}
+    <div class="row align-items-end g-3 mb-4">
+      <div class="col-lg-7"><span class="section-eyebrow">Class directory</span><h2 class="section-title">A clear view of the learning journey</h2><p class="section-sub mb-0">Age ranges are indicative only. Please contact the school to confirm age eligibility, placement and the current admission process.</p></div>
+      <div class="col-lg-5">
+        <label for="class-search" class="form-label">Search classes</label>
+        <div class="search-input-wrap"><i class="bi bi-search" aria-hidden="true"></i><input id="class-search" class="form-control" type="search" placeholder="Try “Class 8” or “Science”" autocomplete="off"></div>
       </div>
-    {% endif %}
+    </div>
+    <div class="academic-filter-bar mb-4" role="group" aria-label="Filter classes by stage">
+      <button class="btn btn-sm btn-navy active" type="button" data-filter="all" aria-pressed="true">All classes</button>
+      <button class="btn btn-sm btn-outline-navy" type="button" data-filter="pre-primary" aria-pressed="false">Pre-Primary</button>
+      <button class="btn btn-sm btn-outline-navy" type="button" data-filter="primary" aria-pressed="false">Primary</button>
+      <button class="btn btn-sm btn-outline-navy" type="button" data-filter="middle" aria-pressed="false">Middle</button>
+      <button class="btn btn-sm btn-outline-navy" type="button" data-filter="see" aria-pressed="false">SEE</button>
+      <button class="btn btn-sm btn-outline-navy" type="button" data-filter="plus-two" aria-pressed="false">+2</button>
+    </div>
+    <p class="small text-muted" id="class-result-count" aria-live="polite">{{ classes|length }} class and stream options</p>
+    <div class="row g-3" id="class-directory">
+      {% for class in classes %}
+        <div class="col-sm-6 col-lg-4 col-xl-3 class-result" data-category="{{ class.category }}" data-search="{{ class.name }} {{ class.stream }} {{ class.stage }} {{ class.focus }}">
+          <article {% if class.name == "Pre-Nursery" %}id="pre-primary"{% elif class.name == "Class 1" %}id="primary"{% elif class.name == "Class 6" %}id="middle"{% elif class.name == "Class 9" %}id="see"{% elif class.name == "Class 11" and class.stream == "Science" %}id="plus-two"{% endif %} class="academic-class-card h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <span class="feature-ico mb-0"><i class="bi bi-mortarboard"></i></span>
+              <span class="badge-soft">{{ class.age }}</span>
+            </div>
+            <span class="section-eyebrow">{{ class.stage }}</span>
+            <h2 class="h5 font-display mb-1">{{ class.name }}{% if class.stream %}<span class="d-block h6 mt-2 mb-0">{{ class.stream }}</span>{% endif %}</h2>
+            <p class="small text-muted mt-3 mb-4">{{ class.focus }}</p>
+            <a href="{% url 'admissions:apply' %}" class="read-more">Ask about admission <i class="bi bi-arrow-right"></i></a>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="academic-no-results text-muted text-center py-5 d-none" id="class-no-results">No classes match that search. Try another class or stage.</p>
+    <p class="small text-muted mt-3">Class 11 and 12 are shown for Science, Management and Humanities / Education. Ask the school about current stream and subject availability.</p>
   </div>
 </section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+  (() => {
+    const cards = [...document.querySelectorAll(".class-result")];
+    const search = document.getElementById("class-search");
+    const buttons = [...document.querySelectorAll("[data-filter]")];
+    const count = document.getElementById("class-result-count");
+    const empty = document.getElementById("class-no-results");
+    let activeFilter = "all";
+
+    function updateClasses() {
+      const query = search.value.trim().toLocaleLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const matchesFilter = activeFilter === "all" || card.dataset.category === activeFilter;
+        const matchesSearch = card.dataset.search.toLocaleLowerCase().includes(query);
+        const show = matchesFilter && matchesSearch;
+        card.classList.toggle("d-none", !show);
+        if (show) visible += 1;
+      });
+      count.textContent = `${visible} class and stream option${visible === 1 ? "" : "s"}`;
+      empty.classList.toggle("d-none", visible > 0);
+    }
+
+    buttons.forEach((button) => button.addEventListener("click", () => {
+      activeFilter = button.dataset.filter;
+      buttons.forEach((item) => {
+        const selected = item === button;
+        item.classList.toggle("btn-navy", selected);
+        item.classList.toggle("active", selected);
+        item.classList.toggle("btn-outline-navy", !selected);
+        item.setAttribute("aria-pressed", String(selected));
+      });
+      updateClasses();
+    }));
+    search.addEventListener("input", updateClasses);
+  })();
+</script>
 {% endblock %}
